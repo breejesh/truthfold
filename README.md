@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://youtu.be/ZW1n6Myxf1g"><img src="docs/images/video-thumbnail.jpg" alt="Watch the 3-minute TruthFold walkthrough on YouTube" width="760"></a><br>
+  <a href="https://youtu.be/ZW1n6Myxf1g"><img src="docs/images/video-thumbnail.jpg" alt="Watch the 3-minute TruthFold walkthrough on YouTube" width="100%"></a><br>
   <sub>▶ 3-minute walkthrough: the problem, the architecture, a live demo and the results</sub>
 </p>
 
@@ -62,7 +62,7 @@ such as `REP_VERIFIED_INHERITANCE`, `BURST_GUARD_HOLD` or `MERGE_CONFLICT_AUDIT_
 ## 🏗️ Architecture
 
 <p align="center">
-  <img src="docs/images/architecture.png" alt="TruthFold architecture: online path per post and audit plane per epoch" width="900">
+  <img src="docs/images/architecture.png" alt="TruthFold architecture: online path per post and audit plane per epoch" width="100%">
 </p>
 
 The **online path** runs per post: shingle, MinHash LSH, Band Index lookup (Cassandra in the design, SQLite in the
@@ -76,17 +76,26 @@ The same interface runs locally on the FastAPI service (`/ui`) and as a zero-bac
 **[truthfold-live.web.app](https://truthfold-live.web.app)**. Toggle **Standard X** against **TruthFold** to watch
 duplicate scam copies go unlabeled under per-post scoring and inherit the verified note in about 0.2 ms under TruthFold.
 
+**Claim folding.** Copies of one scam inherit the verified note, and a post quoting the scam to debunk it stays out.
+
 <p align="center">
-  <img src="docs/images/console.png" alt="TruthFold console: inherited scam notes and stance guard" width="420">
-  <img src="docs/images/console-burst.png" alt="Burst guard holding a note at 500 ratings per minute" width="420">
-</p>
-<p align="center">
-  <img src="docs/images/engine-lab.png" alt="Engine Lab: 32-band MinHash inspector and live bridging matrix factorization" width="420">
+  <img src="docs/images/console.png" alt="TruthFold console: inherited scam notes and stance guard" width="100%">
 </p>
 
-The composer tests live posts (scam copies, debunk quotes, unrelated photos, Japanese scams), the right rail replays a
-500/min surge and runs four failed audits that damp a colluding clique from w<sub>i</sub> = 0.70 to 0.23, and the Engine
-Lab shows band hits and the in-browser MF solve.
+**Burst guard.** At 500 ratings/min the lenient branch shuts off and the note is held until 14 net helpful votes per side.
+
+<p align="center">
+  <img src="docs/images/console-burst.png" alt="Burst guard holding a note at 500 ratings per minute" width="100%">
+</p>
+
+**Engine Lab.** The 32 MinHash bands for any text (blue = hit on the scam cluster) and the live bridging MF solve.
+
+<p align="center">
+  <img src="docs/images/engine-lab.png" alt="Engine Lab: 32-band MinHash inspector and live bridging matrix factorization" width="100%">
+</p>
+
+The composer tests live posts (scam copies, debunk quotes, unrelated photos, Japanese scams), and the right rail runs
+four failed audits that damp a colluding clique from w<sub>i</sub> = 0.70 to 0.23.
 
 ## 📊 Results
 
@@ -126,21 +135,6 @@ python -m pytest          # 11 unit, integration and API tests
 ```
 
 Swagger docs are at `http://127.0.0.1:8000/docs`. The browser-only port needs no backend: open `web/index.html`.
-
-## 🔌 API
-
-| Endpoint | What it does |
-| --- | --- |
-| `POST /posts` | ClaimFold online path: returns the cluster, inherited verdict, Jaccard, band hits and reason code |
-| `POST /posts/inspect` | Shingles, 32 band keys and stance tokens for any text, without inserting |
-| `GET /clusters`, `GET /clusters/{post_id}` | Cluster Table reads |
-| `POST /ratings`, `POST /ratings/batch` | Append ratings to the store |
-| `POST /score` | Cluster-level bridging MF with gate-weighted votes and the burst guard; writes verdicts back |
-| `POST /audits` | Resolve a closed cluster against an outside label in the Reliability Ledger |
-| `GET /raters`, `GET /raters/{rater_id}` | Audit counts, gate w<sub>i</sub> and trust per rater |
-| `POST /reset`, `GET /health` | Reset the in-memory state, liveness check |
-
-A recorded session is in [`evaluation/api_walkthrough.txt`](evaluation/api_walkthrough.txt).
 
 ## 🎓 Context
 
