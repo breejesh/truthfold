@@ -1,0 +1,12 @@
+=== TruthFold Prototype Smoke-Test (Check-In 2) ===
+[F1/Spark] posts=61 clusters=13 jaccard_checks=48 buckets_collapsed=2 elapsed=21.34s
+[F1/Clusters] scam_45_into=1 jp_cjk_5_into=1 distinct_img_10_into=10
+[F2/Online] p_scam_new -> cluster=p_scam_00 verdict=HELPFUL reads=32 rep_checks=3 lat=1.11ms reason=REP_VERIFIED_INHERITANCE
+[F3/Guard]  p_img_new  -> cluster=p_img_new verdict=NMR FCR=0.000 reason=NEW_SINGLETON_CLUSTER
+[F3/Stance] p_debunk_new -> cluster=p_debunk_new verdict=NMR reason=STANCE_MISMATCH_SINGLETON
+[N1/Parity] singleton_parity=24/24 (100.0%)
+[F2/Wave]   scam_copies_helpful: baseline=1/10 vs truthfold=10/10 (baseline ratings/resolved=42.0 vs truthfold=2.4)
+[N2/Burst]  calm(nu=10)=HELPFUL vs surge(nu=500)=NMR (BURST_GUARD_HOLD:nu=500.0,nu_eff=500.0,req=14,nets=(8,8))
+[N2/Pooled] trailing=200: nu=500 -> HELPFUL vs nu=3000 -> NMR (BURST_GUARD_HOLD:nu=3000.0,nu_eff=250.0,req=11,nets=(8,8))
+[F4/Anchor] status=CONVERGED rounds=7 audits=10 clique_rated=8/8_wrong honest_trust=0.916 clique_trust=0.084 clique_beta=0.119 reason=AUDIT_GATE_DAMPED
+=== All TruthFold Check-In 2 Checks Completed ===

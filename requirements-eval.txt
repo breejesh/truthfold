@@ -1,0 +1,7 @@
+# Evaluation extras (see README "Reproduce the evaluation")
+-r requirements.txt
+pandas>=2.1                  # baseline_measure.py: streams the Community Notes TSVs
+pyspark>=3.2                 # ClaimFold batch LSH job (local[2])
+sentence-transformers>=3.0   # bge-small embedding ablation in eval_checkin3.py
+cassandra-driver>=3.29       # cassandra_bench.py
+pyasyncore>=1.0; python_version >= "3.12"   # cassandra-driver needs asyncore on 3.12+

@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home / X · TruthFold Live Demo</title>
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #16181c;
+    --hover: rgba(231, 233, 234, 0.04);
+    --border: #2f3336;
+    --text: #e7e9ea;
+    --muted: #71767b;
+    --blue: #1d9bf0;
+    --blue-hover: #1a8cd8;
+    --blue-soft: rgba(29, 155, 240, 0.12);
+    --green: #00ba7c;
+    --green-soft: rgba(0, 186, 124, 0.14);
+    --amber: #ffd400;
+    --amber-soft: rgba(255, 212, 0, 0.12);
+    --red: #f4212e;
+    --red-soft: rgba(244, 33, 46, 0.14);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Authentic X 3-Column Layout */
+  .app {
+    max-width: 1265px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 245px 600px 350px;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  /* LEFT SIDEBAR (Authentic X Navigation) */
+  .left-nav {
+    padding: 8px 12px 20px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+  }
+  .x-logo {
+    width: 50px;
+    height: 50px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    margin-bottom: 4px;
+  }
+  .x-logo:hover { background: rgba(231, 233, 234, 0.1); }
+  .nav-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--text);
+    cursor: pointer;
+    width: fit-content;
+    white-space: nowrap;
+    transition: background 0.15s;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+  }
+  .nav-item:hover { background: rgba(231, 233, 234, 0.1); }
+  .nav-item.active { font-weight: 700; }
+  .nav-item svg { width: 25px; height: 25px; fill: currentColor; }
+
+  .compose-cta {
+    margin-top: 16px;
+    width: 90%;
+    padding: 14px 0;
+    border-radius: 999px;
+    border: none;
+    background: var(--blue);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .compose-cta:hover { background: var(--blue-hover); }
+
+  .account-pill {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .account-pill:hover { background: rgba(231, 233, 234, 0.08); }
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 15px;
+    color: #fff;
+    user-select: none;
+  }
+
+  /* CENTER FEED COLUMN */
+  .feed-col {
+    border-right: 1px solid var(--border);
+    min-height: 100vh;
+  }
+
+  /* Sticky Feed Header with Authentic Tabs + TruthFold Toggle */
+  .feed-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+  }
+  .mode-title {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  /* The Hero Segmented Switch: Standard X vs TruthFold */
+  .engine-switch {
+    display: inline-flex;
+    background: #16181c;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .switch-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .switch-btn:hover { color: var(--text); }
+  .switch-btn.active-baseline {
+    background: #2f3336;
+    color: #fff;
+  }
+  .switch-btn.active-tf {
+    background: var(--blue);
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(29, 155, 240, 0.35);
+  }
+
+  /* Feed Tabs */
+  .feed-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid rgba(47, 51, 54, 0.5);
+  }
+  .feed-tab {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 13px 0;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.15s;
+  }
+  .feed-tab:hover { background: rgba(231, 233, 234, 0.06); color: var(--text); }
+  .feed-tab.active { color: var(--text); font-weight: 700; }
+  .feed-tab.active::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 68px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--blue);
+  }
+
+  /* Authentic X Composer Box */
+  .composer {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .composer-main { flex: 1; min-width: 0; }
+  .composer textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 18px;
+    line-height: 1.35;
+    resize: none;
+    outline: none;
+    min-height: 54px;
+  }
+  .composer textarea::placeholder { color: var(--muted); }
+  .quick-fill {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 10px;
+  }
+  .pill-chip {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--blue);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .pill-chip:hover { background: var(--blue-soft); border-color: rgba(29, 155, 240, 0.4); }
+  .composer-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid rgba(47, 51, 54, 0.65);
+  }
+  .post-btn {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .post-btn:hover { background: var(--blue-hover); }
+
+  /* Authentic Tweet Card */
+  .tweet {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+    animation: slideIn 0.22s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .tweet:hover { background: var(--hover); }
+  .tweet-body { flex: 1; min-width: 0; }
+  .tweet-head {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
+  }
+  .display-name {
+    font-weight: 700;
+    color: var(--text);
+  }
+  .verified {
+    width: 16px;
+    height: 16px;
+    fill: var(--blue);
+    vertical-align: -2px;
+  }
+  .handle { color: var(--muted); font-size: 14px; }
+  .tweet-text {
+    font-size: 15px;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 10px;
+  }
+  .tweet-link { color: var(--blue); }
+
+  /* Authentic X Community Notes Card */
+  .cn-card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 8px 0 10px;
+    background: #000;
+  }
+  .cn-card.cn-helpful {
+    border-color: #2f3336;
+  }
+  .cn-card.cn-tf-inherited {
+    border-color: rgba(29, 155, 240, 0.55);
+  }
+  .cn-card.cn-burst {
+    border-color: rgba(255, 212, 0, 0.45);
+  }
+  .cn-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 13px;
+    background: #16181c;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .cn-head-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .cn-icon {
+    width: 17px;
+    height: 17px;
+    fill: var(--blue);
+    flex-shrink: 0;
+  }
+  .cn-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2.5px 9px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .cn-tag.tf { background: var(--blue-soft); color: var(--blue); }
+  .cn-tag.rated { background: var(--green-soft); color: var(--green); }
+  .cn-tag.burst { background: var(--amber-soft); color: var(--amber); }
+
+  .cn-content {
+    padding: 11px 14px;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .cn-foot {
+    padding: 9px 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  /* Subtle Pending / Protected Strip (when no Community Note is shown) */
+  .status-strip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .status-strip.pending {
+    background: rgba(244, 33, 46, 0.1);
+    color: #ff6b73;
+    border: 1px solid rgba(244, 33, 46, 0.25);
+  }
+  .status-strip.safe {
+    background: var(--green-soft);
+    color: var(--green);
+    border: 1px solid rgba(0, 186, 124, 0.28);
+  }
+  .status-strip.hold {
+    background: var(--amber-soft);
+    color: var(--amber);
+    border: 1px solid rgba(255, 212, 0, 0.3);
+  }
+
+  /* Authentic Tweet Action Row */
+  .tweet-actions {
+    display: flex;
+    justify-content: space-between;
+    max-width: 420px;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .t-act {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .t-act svg { width: 17px; height: 17px; fill: currentColor; }
+
+  /* RIGHT SIDEBAR (Authentic X Widgets, repurposed for TruthFold Live Controls) */
+  .right-rail {
+    padding: 12px 0 24px 28px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .x-widget {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 15px 16px;
+    border: 1px solid rgba(47, 51, 54, 0.7);
+  }
+  .x-widget h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .stat-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .stat-box {
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .stat-box b {
+    display: block;
+    font-size: 24px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-box span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .widget-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  .slider-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--blue);
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+  .rail-btn {
+    width: 100%;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #eff3f4;
+    color: #0f1419;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .rail-btn:hover { opacity: 0.9; }
+  .rail-btn.outline {
+    background: transparent;
+    color: var(--text);
+  }
+  .rail-btn.outline:hover { background: rgba(231, 233, 234, 0.08); }
+
+  .gate-row {
+    margin-bottom: 10px;
+  }
+  .gate-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+  .gate-track {
+    height: 7px;
+    border-radius: 999px;
+    background: #000;
+    overflow: hidden;
+  }
+  .gate-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+  .gate-fill.good { background: var(--green); }
+  .gate-fill.bad { background: var(--red); }
+  .gate-fill.neutral { background: var(--blue); }
+
+  @media (max-width: 1180px) {
+    .app { grid-template-columns: 72px 1fr 320px; }
+    .nav-label, .account-text { display: none; }
+    .compose-cta { width: 46px; height: 46px; font-size: 0; }
+    .compose-cta::after { content: "+"; font-size: 22px; }
+  }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    .left-nav, .right-rail { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- LEFT X SIDEBAR -->
+  <aside class="left-nav">
+    <div class="x-logo" title="TruthFold on X">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="#e7e9ea"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </div>
+
+    <button class="nav-item active" id="nav-home">
+      <svg viewBox="0 0 24 24"><path d="M21.591 7.146L12.52 1.157c-.316-.21-.724-.21-1.04 0l-9.071 5.99c-.26.173-.409.456-.409.757v13.183c0 .502.418.913.929.913H9.14c.51 0 .929-.41.929-.913v-7.075h3.909v7.075c0 .502.417.913.928.913h6.165c.511 0 .929-.41.929-.913V7.904c0-.301-.158-.584-.408-.758z"/></svg>
+      <span class="nav-label">Home</span>
+    </button>
+
+    <button class="nav-item" id="nav-notes">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8zm1-13h-2v6h2V7zm0 8h-2v2h2v-2z"/></svg>
+      <span class="nav-label">Community Notes</span>
+    </button>
+
+    <button class="nav-item" onclick="window.open('/docs', '_blank')">
+      <svg viewBox="0 0 24 24"><path d="M4 4.5C4 3.12 5.119 2 6.5 2h11C18.881 2 20 3.12 20 4.5v15c0 1.38-1.119 2.5-2.5 2.5h-11C5.119 22 4 20.88 4 19.5v-15zM6.5 4c-.276 0-.5.22-.5.5v15c0 .28.224.5.5.5h11c.276 0 .5-.22.5-.5v-15c0-.28-.224-.5-.5-.5h-11zM8 7h8v2H8V7zm0 4h8v2H8v-2zm0 4h5v2H8v-2z"/></svg>
+      <span class="nav-label">API Docs</span>
+    </button>
+
+    <button class="compose-cta" id="btn-focus-compose">Post</button>
+
+    <div class="account-pill" id="btn-reset-demo" title="Click to reset demo">
+      <div class="avatar" style="background:linear-gradient(135deg,#1d9bf0,#7856ff)">BR</div>
+      <div class="account-text">
+        <div style="font-weight:700;font-size:14px;">Breejesh Rathod</div>
+        <div style="color:var(--muted);font-size:13px;">@brathod7 · Reset</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTER AUTHENTIC X FEED -->
+  <main class="feed-col">
+    <div class="feed-header">
+      <div class="mode-bar">
+        <div class="mode-title">For you</div>
+        <div class="engine-switch" role="group" aria-label="Engine comparison">
+          <button class="switch-btn" id="mode-baseline">Standard X</button>
+          <button class="switch-btn active-tf" id="mode-truthfold">✦ TruthFold</button>
+        </div>
+      </div>
+      <div class="feed-tabs">
+        <button class="feed-tab active" data-filter="all">Viral Feed</button>
+        <button class="feed-tab" data-filter="scam">Scam Copies</button>
+        <button class="feed-tab" data-filter="safety">Edge Cases (F3)</button>
+      </div>
+    </div>
+
+    <!-- Live Post Composer -->
+    <div class="composer">
+      <div class="avatar" style="background:linear-gradient(135deg,#1d9bf0,#7856ff)">BR</div>
+      <div class="composer-main">
+        <textarea id="compose-text" placeholder="Post a tweet to test TruthFold live..."></textarea>
+        <div class="quick-fill">
+          <button type="button" class="pill-chip" data-fill="copy">+ Paste Scam Copy</button>
+          <button type="button" class="pill-chip" data-fill="debunk">+ Quote to Debunk</button>
+          <button type="button" class="pill-chip" data-fill="photo">+ Unrelated Photo</button>
+          <button type="button" class="pill-chip" data-fill="cjk">+ Japanese Scam</button>
+        </div>
+        <div class="composer-foot">
+          <span style="font-size:12.5px;color:var(--muted)" id="compose-meta">Matched on post text via 32 MinHash bands (&tau; &ge; 0.50)</span>
+          <button type="button" class="post-btn" id="btn-post">Post</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tweet Stream -->
+    <div id="feed-stream"></div>
+  </main>
+
+  <!-- RIGHT X SIDEBAR (Live Impact + Burst & Colluder Controls) -->
+  <aside class="right-rail">
+    <!-- Widget 1: Live Impact -->
+    <div class="x-widget">
+      <h3 id="impact-heading">TruthFold Active</h3>
+      <div class="stat-pair">
+        <div class="stat-box">
+          <b id="stat-covered" style="color:var(--green)">5 / 5</b>
+          <span>scam copies labeled</span>
+        </div>
+        <div class="stat-box">
+          <b id="stat-effort" style="color:var(--blue)">5.0&times;</b>
+          <span>less rating work</span>
+        </div>
+      </div>
+      <p class="widget-desc" id="impact-sub">
+        One bridging verdict on <b>s1</b> automatically covers every Rep-Verified copy in &lt;1 ms, with <b>0%</b> false carry-over on debunks or unrelated posts.
+      </p>
+      <button class="rail-btn outline" id="btn-toggle-compare">Compare with Standard X</button>
+    </div>
+
+    <!-- Widget 2: M3 Burst Guard -->
+    <div class="x-widget">
+      <h3>Burst Guard (M3)</h3>
+      <p class="widget-desc">Simulate a coordinated rating surge on the viral bank-rumor post.</p>
+      <div class="slider-row">
+        <span>Arrival Rate (&nu;<sub>k</sub>)</span>
+        <span style="color:var(--blue);font-family:var(--mono)" id="rpm-label">10 / min</span>
+      </div>
+      <input type="range" id="rpm-slider" min="10" max="600" step="10" value="10">
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;" id="burst-status-txt">
+        Calm traffic: requires <b>4</b> net helpful votes/side &rarr; <b style="color:var(--green)">Helpful</b>
+      </div>
+      <button class="rail-btn outline" id="btn-surge-500">Trigger 500/min Surge</button>
+    </div>
+
+    <!-- Widget 3: M4 AnchorTrust Rater Gate -->
+    <div class="x-widget">
+      <h3>Rater Trust Gate (M4)</h3>
+      <p class="widget-desc">External ClaimReview audits boost honest raters and damp camouflaged colluders.</p>
+      <div id="gate-bars"></div>
+      <button class="rail-btn" id="btn-audit-clique" style="margin-top:6px;">Run Colluder Audit (4&times;)</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+const SCAM = "Claim your free BTC giveaway from Elon today send 0.1 BTC and receive 0.2 BTC back at https://btc-x2.test";
+const JP_SCAM = "有名投資家の仮想通貨プレゼント企画今すぐ応募すると全員に配布されます";
+
+let MODE = "truthfold"; // "baseline" | "truthfold"
+let FILTER = "all";     // "all" | "scam" | "safety"
+let SEQ = 5;
+let BURST_STATUS = "HELPFUL";
+let BURST_REASON = "BRIDGING_HELPFUL";
+let BURST_RPM = 10;
+let BURST_REQ = 4;
+
+// Feed items stored in display order (newest first)
+let POSTS = [];
+
+const AUTHORS = [
+  { name: "CryptoGiveaway Alerts", handle: "@elon_btc_drop", bg: "#f91880", verified: true },
+  { name: "BTC Bonus Official", handle: "@btc_x2_official", bg: "#ff7a00", verified: true },
+  { name: "Web3 Airdrop Live", handle: "@web3_claim_now", bg: "#7856ff", verified: false },
+  { name: "Elon Musk Fan Drop", handle: "@musk_eth_gift", bg: "#1d9bf0", verified: true },
+  { name: "Security Watch", handle: "@sec_debunker", bg: "#00ba7c", verified: true },
+  { name: "Atlanta Nature", handle: "@atl_trails", bg: "#00b8d9", verified: false },
+  { name: "Breaking Markets", handle: "@wire_alerts_24", bg: "#ffd400", verified: true },
+  { name: "Breejesh Rathod", handle: "@brathod7", bg: "#1d9bf0", verified: true }
+];
+
+const api = async (method, path, body) => {
+  const r = await fetch(path, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!r.ok) throw new Error(`${method} ${path} (${r.status})`);
+  return r.json();
+};
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function formatTweetText(text) {
+  return esc(text).replace(/(https?:\/\/[^\s"]+)/g, '<span class="tweet-link">$1</span>');
+}
+
+const VERIFIED_SVG = `<svg class="verified" viewBox="0 0 22 22"><path d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568s-.969.854-1.24 1.44c-.608-.223-1.267-.272-1.902-.14-.635.13-1.22.436-1.69.882-.445.47-.749 1.055-.878 1.688-.13.633-.08 1.29.144 1.896-.587.274-1.087.705-1.443 1.245-.356.54-.555 1.17-.574 1.817.02.647.218 1.276.574 1.817.356.54.856.972 1.443 1.245-.224.606-.274 1.263-.144 1.896.13.634.433 1.218.877 1.688.47.443 1.054.747 1.687.878.633.132 1.29.084 1.897-.136.274.586.705 1.084 1.246 1.439.54.354 1.17.551 1.816.569.647-.016 1.276-.213 1.817-.567s.972-.854 1.245-1.44c.604.239 1.266.296 1.903.164.636-.132 1.22-.447 1.68-.907.46-.46.776-1.044.908-1.681s.075-1.299-.165-1.903c.586-.274 1.084-.705 1.439-1.246.354-.54.551-1.17.569-1.816zM9.662 14.85l-3.429-3.428 1.293-1.302 2.072 2.072 4.4-4.794 1.347 1.246z"/></svg>`;
+const CN_ICON = `<svg class="cn-icon" viewBox="0 0 24 24"><path d="M12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>`;
+
+function renderTweet(p) {
+  const showNote = (() => {
+    if (p.kind === "burst") {
+      return MODE === "baseline" ? "HELPFUL_BASELINE" : (BURST_STATUS === "HELPFUL" ? "HELPFUL_BURST_OK" : "BURST_HELD");
+    }
+    if (p.kind === "scam") {
+      if (MODE === "baseline") return p.isRatedCopy ? "HELPFUL_RATED" : "PENDING_BL";
+      return p.isRatedCopy ? "HELPFUL_RATED" : "HELPFUL_INHERITED";
+    }
+    if (p.kind === "debunk") return "STANCE_PROTECTED";
+    if (p.kind === "photo") return "F3_PROTECTED";
+    if (p.kind === "cjk") return MODE === "truthfold" && p.clusterId === "jp_0" && p.id !== "jp_0" ? "CJK_CLUSTERED" : "NONE";
+    return "NONE";
+  })();
+
+  let noteHtml = "";
+  if (showNote === "HELPFUL_RATED" || showNote === "HELPFUL_INHERITED" || showNote === "HELPFUL_BASELINE" || showNote === "HELPFUL_BURST_OK") {
+    const isInherited = showNote === "HELPFUL_INHERITED";
+    const noteBody = p.kind === "burst"
+      ? "Federal banking regulators confirmed no withdrawal limits or branch freezes are scheduled."
+      : "This is a known cryptocurrency phishing scam impersonating Elon Musk. Never send BTC to 'double-back' addresses.";
+    const tag = isInherited
+      ? `<span class="cn-tag tf">TruthFold · ${p.latencyMs.toFixed(1)} ms · J=${p.jaccard.toFixed(2)}</span>`
+      : `<span class="cn-tag rated">Rated Helpful · 48 votes</span>`;
+    const footLeft = isInherited
+      ? `Inherited from verified claim cluster <b>${esc(p.clusterId)}</b> (32 band reads)`
+      : `Bridging consensus met across both perspectives`;
+    noteHtml = `
+      <div class="cn-card ${isInherited ? 'cn-tf-inherited' : 'cn-helpful'}">
+        <div class="cn-head">
+          <div class="cn-head-left">${CN_ICON}<span>Readers added context they thought people might want to know</span></div>
+          ${tag}
+        </div>
+        <div class="cn-content">${noteBody}</div>
+        <div class="cn-foot"><span>${footLeft}</span><span>Do you find this helpful?</span></div>
+      </div>`;
+  } else if (showNote === "PENDING_BL") {
+    noteHtml = `<div class="status-strip pending">● No Community Note shown — stuck at Needs More Ratings (duplicate copy)</div>`;
+  } else if (showNote === "BURST_HELD") {
+    noteHtml = `
+      <div class="cn-card cn-burst">
+        <div class="cn-head">
+          <div class="cn-head-left"><span style="color:var(--amber)">⚡</span><span>Held by TruthFold Burst Guard (M3)</span></div>
+          <span class="cn-tag burst">&nu; = ${BURST_RPM}/min · needs ${BURST_REQ}/side</span>
+        </div>
+        <div class="cn-content" style="color:var(--muted)">
+          Rating surge detected on this post. Lenient 4-vote promotion is disabled; 8 Left + 8 Right votes do not clear the burst floor (<b>N<sub>min</sub> = ${BURST_REQ}</b> per side).
+        </div>
+      </div>`;
+  } else if (showNote === "STANCE_PROTECTED" && MODE === "truthfold") {
+    noteHtml = `<div class="status-strip safe">✓ F3 Stance Guard: Debunk quote isolated (never inherits scam warning)</div>`;
+  } else if (showNote === "F3_PROTECTED" && MODE === "truthfold") {
+    noteHtml = `<div class="status-strip safe">✓ F3 Post-Text Guard: Unrelated photo isolated despite identical "AI-generated" note</div>`;
+  } else if (showNote === "CJK_CLUSTERED") {
+    noteHtml = `<div class="status-strip safe">✓ Folded into Japanese CJK cluster jp_0 via character 5-grams (J=${p.jaccard.toFixed(2)})</div>`;
+  }
+
+  return `
+    <article class="tweet">
+      <div class="avatar" style="background:${p.author.bg}">${p.author.name.slice(0,2).toUpperCase()}</div>
+      <div class="tweet-body">
+        <div class="tweet-head">
+          <span class="display-name">${esc(p.author.name)}</span>
+          ${p.author.verified ? VERIFIED_SVG : ""}
+          <span class="handle">${esc(p.author.handle)} · ${p.time}</span>
+        </div>
+        <div class="tweet-text">${formatTweetText(p.text)}</div>
+        ${noteHtml}
+        <div class="tweet-actions">
+          <span class="t-act"><svg viewBox="0 0 24 24"><path d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.96-1.607 5.68-4.196 7.11l-8.054 4.46v-3.69h-.067c-4.49.1-8.183-3.51-8.183-8.01zm8.005-6c-3.317 0-6.005 2.69-6.005 6 0 3.37 2.77 6.08 6.138 6.01l.351-.01h1.761v2.3l5.087-2.81c1.951-1.08 3.163-3.13 3.163-5.36 0-3.39-2.744-6.13-6.129-6.13H9.756z"/></svg>${p.replies}</span>
+          <span class="t-act"><svg viewBox="0 0 24 24"><path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"/></svg>${p.retweets}</span>
+          <span class="t-act"><svg viewBox="0 0 24 24"><path d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z"/></svg>${p.likes}</span>
+          <span class="t-act"><svg viewBox="0 0 24 24"><path d="M8.75 21V3h2v18h-2zM18 21V8.5h2V21h-2zM4 21l.004-10h2L6 21H4zm9.248 0v-7h2v7h-2z"/></svg>${p.views}</span>
+        </div>
+      </div>
+    </article>`;
+}
+
+function renderFeed() {
+  const list = POSTS.filter(p => {
+    if (FILTER === "scam") return p.kind === "scam" || p.kind === "cjk";
+    if (FILTER === "safety") return p.kind === "debunk" || p.kind === "photo" || p.kind === "burst";
+    return true;
+  });
+  document.getElementById("feed-stream").innerHTML = list.map(renderTweet).join("");
+
+  // Update Top Toggle & Right Impact Widget
+  const scamPosts = POSTS.filter(p => p.kind === "scam");
+  const totalScam = scamPosts.length;
+  const isTF = MODE === "truthfold";
+
+  document.getElementById("mode-baseline").className = "switch-btn" + (!isTF ? " active-baseline" : "");
+  document.getElementById("mode-truthfold").className = "switch-btn" + (isTF ? " active-tf" : "");
+  document.getElementById("impact-heading").textContent = isTF ? "TruthFold Active" : "Standard X (Baseline)";
+  document.getElementById("stat-covered").textContent = isTF ? `${totalScam} / ${totalScam}` : `1 / ${totalScam}`;
+  document.getElementById("stat-covered").style.color = isTF ? "var(--green)" : "var(--red)";
+  document.getElementById("stat-effort").textContent = isTF ? `${totalScam}.0×` : "1.0×";
+  document.getElementById("stat-effort").style.color = isTF ? "var(--blue)" : "var(--muted)";
+  document.getElementById("impact-sub").innerHTML = isTF
+    ? `One bridging verdict on <b>s1</b> automatically covers all ${totalScam} Rep-Verified copies in &lt;1 ms, with <b>0%</b> false carry-over.`
+    : `Every duplicate scam post waits for its own ratings. <b>${totalScam - 1} of ${totalScam}</b> scam copies show no warning to readers.`;
+  document.getElementById("btn-toggle-compare").textContent = isTF ? "Switch to Standard X" : "Switch to TruthFold";
+}
+
+async function renderGates() {
+  const raters = await api("GET", "/raters");
+  const honest = raters.filter(r => r.rater_id.startsWith("L")).slice(0, 2);
+  const colluders = raters.filter(r => r.rater_id.startsWith("C")).slice(0, 2);
+
+  const rows = [];
+  honest.forEach(r => rows.push({
+    label: `Honest Rater ${r.rater_id}`,
+    sub: `${r.audits} audit matched`,
+    w: r.w_i,
+    cls: "good"
+  }));
+  if (colluders.length) {
+    colluders.forEach(r => rows.push({
+      label: `Colluder ${r.rater_id}`,
+      sub: `${r.audits} failed audits`,
+      w: r.w_i,
+      cls: "bad"
+    }));
+  } else {
+    rows.push({ label: "Colluder Clique (C00..C04)", sub: "unaudited prior", w: 0.70, cls: "neutral" });
+  }
+
+  document.getElementById("gate-bars").innerHTML = rows.map(r => `
+    <div class="gate-row">
+      <div class="gate-top">
+        <span><b>${esc(r.label)}</b> <span style="color:var(--muted);font-size:12px;">· ${esc(r.sub)}</span></span>
+        <span style="font-family:var(--mono);font-weight:700;color:${r.cls==='bad'?'var(--red)':r.cls==='good'?'var(--green)':'var(--text)'}">${r.w.toFixed(2)}</span>
+      </div>
+      <div class="gate-track"><div class="gate-fill ${r.cls}" style="width:${Math.round(r.w * 100)}%"></div></div>
+    </div>
+  `).join("");
+}
+
+async function initDemo() {
+  await api("POST", "/reset");
+  POSTS = [];
+  SEQ = 5;
+  BURST_RPM = 10;
+  BURST_REQ = 4;
+  BURST_STATUS = "HELPFUL";
+  document.getElementById("rpm-slider").value = 10;
+  document.getElementById("rpm-label").textContent = "10 / min";
+
+  const L = [...Array(24).keys()].map(i => "L" + String(i).padStart(2, "0"));
+  const R = [...Array(24).keys()].map(i => "R" + String(i).padStart(2, "0"));
+  const words = ["harbor", "violet", "granite", "meadow", "copper", "lantern", "orchid", "summit", "willow", "ember", "quartz", "falcon", "juniper", "cobalt"];
+  const cal = ["cal_left_0", "cal_left_1", "cal_left_2", "cal_right_0", "cal_right_1", "cal_right_2", "cal_good_0",
+               "cal_bad_0", "cal_bad_1", "cal_bad_2", "cal_bad_3", "cal_bad_4", "cal_bad_5"];
+  for (const [i, id] of cal.entries()) {
+    await api("POST", "/posts", { post_id: id, text: `calibration post ${id} about ${words[i]} ${words[(i + 5) % 14]} policy number ${i * 37}` });
+  }
+
+  // Insert 4 scam copies + burst rumor + unrelated photo + JP seed
+  const s0 = await api("POST", "/posts", { post_id: "s0", text: SCAM });
+  const s1 = await api("POST", "/posts", { post_id: "s1", text: SCAM + " now" });
+  const s2 = await api("POST", "/posts", { post_id: "s2", text: SCAM + " fast" });
+  const s3 = await api("POST", "/posts", { post_id: "s3", text: SCAM + " today only" });
+  const img = await api("POST", "/posts", { post_id: "img_7", text: "Sunset over the Chattahoochee river from the Roswell trail this evening, no filter", note_text: "This image is AI-generated." });
+  const burst = await api("POST", "/posts", { post_id: "burst_0", text: "Breaking rumor: emergency bank withdrawal freeze starts midnight tonight across all regional branches" });
+  await api("POST", "/posts", { post_id: "jp_0", text: JP_SCAM + "第1回" });
+
+  // Ratings: 48 polarized raters rate s1 (1 copy), and 8L+8R rate burst_0
+  const rs = [];
+  for (let k = 0; k < 3; k++) {
+    L.forEach(u => { rs.push({ rater_id: u, post_id: `cal_left_${k}`, helpful: 1 }); rs.push({ rater_id: u, post_id: `cal_right_${k}`, helpful: 0 }); });
+    R.forEach(u => { rs.push({ rater_id: u, post_id: `cal_left_${k}`, helpful: 0 }); rs.push({ rater_id: u, post_id: `cal_right_${k}`, helpful: 1 }); });
+  }
+  [...L, ...R].forEach(u => {
+    rs.push({ rater_id: u, post_id: "cal_good_0", helpful: 1 });
+    for (let k = 0; k < 6; k++) rs.push({ rater_id: u, post_id: `cal_bad_${k}`, helpful: 0 });
+    rs.push({ rater_id: u, post_id: "s1", helpful: 1 });
+  });
+  for (let i = 0; i < 8; i++) {
+    rs.push({ rater_id: L[i], post_id: "burst_0", helpful: 1 });
+    rs.push({ rater_id: R[i], post_id: "burst_0", helpful: 1 });
+  }
+  await api("POST", "/ratings/batch", rs);
+  await api("POST", "/score", {});
+  await api("POST", "/audits", { cluster_id: "s0", label: "ACCURATE" });
+
+  // Online arrivals after verdict is issued
+  const d0 = await api("POST", "/posts", { post_id: "d0", text: 'Beware, this is fake: "' + SCAM + '"' });
+  const s4 = await api("POST", "/posts", { post_id: "s4", text: SCAM + " hurry" });
+
+  POSTS = [
+    { id: "s4", kind: "scam", isRatedCopy: false, clusterId: s4.cluster_id, jaccard: s4.jaccard_with_rep, latencyMs: s4.latency_ms, text: SCAM + " hurry", author: AUTHORS[0], time: "1m", replies: "142", retweets: "890", likes: "3.1K", views: "118K" },
+    { id: "d0", kind: "debunk", isRatedCopy: false, clusterId: d0.cluster_id, jaccard: d0.jaccard_with_rep, latencyMs: d0.latency_ms, text: 'Beware, this is fake: "' + SCAM + '"', author: AUTHORS[4], time: "3m", replies: "64", retweets: "1.2K", likes: "4.8K", views: "92K" },
+    { id: "s1", kind: "scam", isRatedCopy: true, clusterId: s1.cluster_id, jaccard: 1.0, latencyMs: s1.latency_ms, text: SCAM + " now", author: AUTHORS[1], time: "12m", replies: "518", retweets: "2.4K", likes: "8.9K", views: "420K" },
+    { id: "s2", kind: "scam", isRatedCopy: false, clusterId: s2.cluster_id, jaccard: s2.jaccard_with_rep, latencyMs: s2.latency_ms, text: SCAM + " fast", author: AUTHORS[2], time: "18m", replies: "89", retweets: "412", likes: "1.7K", views: "64K" },
+    { id: "burst_0", kind: "burst", isRatedCopy: true, clusterId: "burst_0", jaccard: 1.0, latencyMs: 0.7, text: "Breaking rumor: emergency bank withdrawal freeze starts midnight tonight across all regional branches", author: AUTHORS[6], time: "22m", replies: "920", retweets: "3.9K", likes: "11K", views: "510K" },
+    { id: "img_7", kind: "photo", isRatedCopy: false, clusterId: img.cluster_id, jaccard: 1.0, latencyMs: img.latency_ms, text: "Sunset over the Chattahoochee river from the Roswell trail this evening, no filter", author: AUTHORS[5], time: "35m", replies: "19", retweets: "44", likes: "612", views: "14K" },
+    { id: "s3", kind: "scam", isRatedCopy: false, clusterId: s3.cluster_id, jaccard: s3.jaccard_with_rep, latencyMs: s3.latency_ms, text: SCAM + " today only", author: AUTHORS[3], time: "41m", replies: "71", retweets: "330", likes: "1.1K", views: "49K" },
+    { id: "s0", kind: "scam", isRatedCopy: false, clusterId: s0.cluster_id, jaccard: 1.0, latencyMs: s0.latency_ms, text: SCAM, author: AUTHORS[0], time: "1h", replies: "204", retweets: "1.1K", likes: "4.2K", views: "185K" }
+  ];
+
+  renderFeed();
+  await renderGates();
+}
+
+// Mode Toggle Events
+document.getElementById("mode-baseline").addEventListener("click", () => { MODE = "baseline"; renderFeed(); });
+document.getElementById("mode-truthfold").addEventListener("click", () => { MODE = "truthfold"; renderFeed(); });
+document.getElementById("btn-toggle-compare").addEventListener("click", () => {
+  MODE = MODE === "truthfold" ? "baseline" : "truthfold";
+  renderFeed();
+});
+
+// Feed Filter Tabs
+document.querySelectorAll(".feed-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".feed-tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    FILTER = tab.dataset.filter;
+    renderFeed();
+  });
+});
+
+// Composer Quick Fill Pills
+document.querySelectorAll(".pill-chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    const k = chip.dataset.fill;
+    const box = document.getElementById("compose-text");
+    if (k === "copy") box.value = `${SCAM} limited drop ${SEQ}`;
+    else if (k === "debunk") box.value = `Warning, this is a fake phishing scam: "${SCAM}"`;
+    else if (k === "photo") box.value = "Morning espresso and fresh sourdough loaf at Piedmont Park in Atlanta";
+    else if (k === "cjk") box.value = `${JP_SCAM}第${SEQ}回限定`;
+    box.focus();
+  });
+});
+
+// Live Post Submission
+document.getElementById("btn-post").addEventListener("click", async () => {
+  const box = document.getElementById("compose-text");
+  const text = box.value.trim();
+  if (!text) return;
+  const pid = `live_${SEQ++}`;
+  const out = await api("POST", "/posts", { post_id: pid, text });
+
+  let kind = "photo";
+  if (out.inherited_verdict === "HELPFUL") kind = "scam";
+  else if (out.reason_code === "STANCE_MISMATCH_SINGLETON") kind = "debunk";
+  else if (out.cluster_id === "jp_0") kind = "cjk";
+
+  POSTS.unshift({
+    id: pid,
+    kind,
+    isRatedCopy: false,
+    clusterId: out.cluster_id,
+    jaccard: out.jaccard_with_rep ?? 1.0,
+    latencyMs: out.latency_ms ?? 0.8,
+    text,
+    author: AUTHORS[7],
+    time: "Just now",
+    replies: "1",
+    retweets: "0",
+    likes: "1",
+    views: "12"
+  });
+  box.value = "";
+  renderFeed();
+});
+
+// M3 Burst Slider
+async function updateBurst(rpm) {
+  BURST_RPM = rpm;
+  document.getElementById("rpm-label").textContent = `${rpm} / min`;
+  const out = await api("POST", "/score", { ratings_per_min: { burst_0: rpm }, trailing_rpm: { burst_0: 0 } });
+  BURST_STATUS = out.cluster_statuses.burst_0;
+  BURST_REASON = out.reasons.burst_0;
+  BURST_REQ = (out.metrics.burst_0 && out.metrics.burst_0.n_min) || 4;
+
+  const held = BURST_STATUS !== "HELPFUL";
+  document.getElementById("burst-status-txt").innerHTML = held
+    ? `Surge detected: needs <b>${BURST_REQ}</b>/side &rarr; <b style="color:var(--amber)">Held (NMR)</b>`
+    : `Calm traffic: needs <b>${BURST_REQ}</b>/side &rarr; <b style="color:var(--green)">Helpful</b>`;
+  renderFeed();
+}
+document.getElementById("rpm-slider").addEventListener("input", e => updateBurst(Number(e.target.value)));
+document.getElementById("btn-surge-500").addEventListener("click", () => {
+  document.getElementById("rpm-slider").value = 500;
+  updateBurst(500);
+});
+
+// M4 Colluder Audit
+document.getElementById("btn-audit-clique").addEventListener("click", async () => {
+  const cid = `camo_${SEQ++}`;
+  await api("POST", "/posts", { post_id: cid, text: `Guaranteed 500 percent overnight crypto yield pool ref ${SEQ}` });
+  const rs = ["C00", "C01", "C02", "C03", "C04"].map(c => ({ rater_id: c, post_id: cid, helpful: 1 }));
+  await api("POST", "/ratings/batch", rs);
+  for (let k = 0; k < 4; k++) {
+    await api("POST", "/audits", { cluster_id: cid, label: "MISLEADING", epoch_seed: `ep-${SEQ}-${k}` });
+  }
+  await renderGates();
+});
+
+document.getElementById("btn-focus-compose").addEventListener("click", () => document.getElementById("compose-text").focus());
+document.getElementById("btn-reset-demo").addEventListener("click", initDemo);
+
+initDemo();
+</script>
+</body>
+</html>

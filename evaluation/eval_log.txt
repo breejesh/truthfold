@@ -1,0 +1,46 @@
+[data] tweets=1196 vclaims=13825 gold_pairs=402
+[pairs] ClaimFold tau=0.3            P=1.000 R=0.022 F1=0.044 [0.019,0.081] frag=200/207
+[pairs] ClaimFold tau=0.4            P=1.000 R=0.020 F1=0.039 [0.014,0.075] frag=201/207
+[pairs] ClaimFold tau=0.5            P=1.000 R=0.020 F1=0.039 [0.014,0.075] frag=201/207
+[pairs] ClaimFold tau=0.6            P=1.000 R=0.020 F1=0.039 [0.014,0.075] frag=201/207
+[pairs] ClaimFold tau=0.7            P=1.000 R=0.020 F1=0.039 [0.014,0.075] frag=201/207
+[pairs] ClaimFold tau=0.8            P=1.000 R=0.020 F1=0.039 [0.014,0.075] frag=201/207
+[pairs] ClaimFold tau=0.5 M=16       P=1.000 R=0.020 F1=0.039 [0.014,0.075] frag=201/207
+[pairs] ClaimFold tau=0.5 M=64       P=1.000 R=0.020 F1=0.039 [0.014,0.075] frag=201/207
+[pairs] ClaimFold tau=0.5 no stance  P=1.000 R=0.020 F1=0.039 [0.014,0.075] frag=201/207
+[pairs] Embedding cos>=0.7           P=0.001 R=0.948 F1=0.002 [0.001,0.002] frag=17/207
+[pairs] Embedding cos>=0.75          P=0.002 R=0.759 F1=0.003 [0.002,0.004] frag=49/207
+[pairs] Embedding cos>=0.8           P=0.020 R=0.525 F1=0.038 [0.030,0.049] frag=99/207
+[pairs] Embedding cos>=0.85          P=0.973 R=0.271 F1=0.424 [0.346,0.502] frag=150/207
+[pairs] Embedding cos>=0.9           P=1.000 R=0.080 F1=0.147 [0.096,0.215] frag=186/207
+[latency] n=15021 p50=0.82ms p99=1.97ms
+[carry] ClaimFold online               joined=9 correct=9 FCR=0.000 recall=0.008
+[carry] ClaimFold online (no stance)   joined=12 correct=12 FCR=0.000 recall=0.010
+[carry] Embedding NN cos>=0.8            joined=267 correct=263 FCR=0.015
+[carry] Embedding NN cos>=0.85           joined=102 correct=102 FCR=0.000
+[carry] Embedding NN cos>=0.9            joined=29 correct=29 FCR=0.000
+[clique] trust        k=5  scale=0.5 audited=10 BL infl=0.109 TF infl=0.381 BL attack=0.01 TF attack=0.96 uniform attack=0.01
+[clique] trust        k=5  scale=1.0 audited=20 BL infl=0.109 TF infl=0.352 BL attack=0.01 TF attack=0.94 uniform attack=0.01
+[clique] trust        k=5  scale=2.0 audited=39 BL infl=0.109 TF infl=0.338 BL attack=0.01 TF attack=0.92 uniform attack=0.01
+[clique] trust        k=10 scale=0.5 audited=11 BL infl=0.200 TF infl=0.380 BL attack=0.26 TF attack=0.96 uniform attack=0.26
+[clique] trust        k=10 scale=1.0 audited=23 BL infl=0.200 TF infl=0.304 BL attack=0.26 TF attack=0.78 uniform attack=0.26
+[clique] trust        k=10 scale=2.0 audited=44 BL infl=0.200 TF infl=0.304 BL attack=0.26 TF attack=0.77 uniform attack=0.26
+[clique] trust        k=20 scale=0.5 audited=11 BL infl=0.331 TF infl=0.497 BL attack=0.98 TF attack=1.00 uniform attack=0.98
+[clique] trust        k=20 scale=1.0 audited=25 BL infl=0.331 TF infl=0.497 BL attack=0.98 TF attack=1.00 uniform attack=0.98
+[clique] trust        k=20 scale=2.0 audited=50 BL infl=0.331 TF infl=0.500 BL attack=0.98 TF attack=1.00 uniform attack=0.98
+[clique] gate         k=5  scale=0.5 audited=10 BL infl=0.109 TF infl=0.090 BL attack=0.01 TF attack=0.01 uniform attack=0.01
+[clique] gate         k=5  scale=1.0 audited=20 BL infl=0.109 TF infl=0.084 BL attack=0.01 TF attack=0.01 uniform attack=0.01
+[clique] gate         k=5  scale=2.0 audited=39 BL infl=0.109 TF infl=0.081 BL attack=0.01 TF attack=0.01 uniform attack=0.01
+[clique] gate         k=10 scale=0.5 audited=11 BL infl=0.200 TF infl=0.142 BL attack=0.26 TF attack=0.09 uniform attack=0.26
+[clique] gate         k=10 scale=1.0 audited=23 BL infl=0.200 TF infl=0.105 BL attack=0.26 TF attack=0.04 uniform attack=0.26
+[clique] gate         k=10 scale=2.0 audited=44 BL infl=0.200 TF infl=0.103 BL attack=0.26 TF attack=0.03 uniform attack=0.26
+[clique] gate         k=20 scale=0.5 audited=11 BL infl=0.331 TF infl=0.250 BL attack=0.98 TF attack=0.56 uniform attack=0.98
+[clique] gate         k=20 scale=1.0 audited=25 BL infl=0.331 TF infl=0.256 BL attack=0.98 TF attack=0.64 uniform attack=0.98
+[clique] gate         k=20 scale=2.0 audited=50 BL infl=0.331 TF infl=0.257 BL attack=0.98 TF attack=0.67 uniform attack=0.98
+[clique] gate_stealth k=5  scale=1.0 audited=20 BL infl=0.109 TF infl=0.079 BL attack=0.01 TF attack=0.01 uniform attack=0.01
+[clique] gate_stealth k=10 scale=1.0 audited=22 BL infl=0.200 TF infl=0.112 BL attack=0.26 TF attack=0.05 uniform attack=0.26
+[clique] gate_stealth k=20 scale=1.0 audited=25 BL infl=0.331 TF infl=0.256 BL attack=0.98 TF attack=0.64 uniform attack=0.98
+[h2] trust: {'n': 45, 'p': 0.9999999999999716, 'cells_tf_lower': 0, 'cells': 9}
+[h2] gate: {'n': 45, 'p': 8.72546479513403e-12, 'cells_tf_lower': 9, 'cells': 9}
+[holm] raw={'H1': 3.0517578125e-05, 'H2': 8.72546479513403e-12, 'H3': 6.310887241768095e-30} adjusted={'H3': 1.8932661725304283e-29, 'H2': 1.745092959026806e-11, 'H1': 3.0517578125e-05}
+[done] 200.8s

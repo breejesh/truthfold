@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+*.db
+*.sqlite
+
+# Third-party datasets (download separately, see README)
+eval-data/
+cn-data/
+*.tsv
+*.zip
+
+# Firebase local cache
+.firebase/
+
+# Secrets and local settings, never commit
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+service-account*.json
+.claude/settings.local.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

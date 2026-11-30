@@ -1,0 +1,10 @@
+[project]
+name = "truthfold"
+version = "1.0.0"
+description = "Claim-level Community Notes: one verdict per claim, not per copy (CS6675 final project)"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+pythonpath = [".", "evaluation"]
+testpaths = ["tests"]

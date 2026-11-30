@@ -1,0 +1,101 @@
+{
+  "slice_clusters": 505,
+  "slice_singletons": 2000,
+  "slice_notes": 94319,
+  "ratings": 1890887,
+  "raters": 443324,
+  "eligible_raters": 700162,
+  "fidelity": 0.7712443957769468,
+  "fidelity_n": 48401,
+  "confusion_real_to_pred": {
+    "CURRENTLY_RATED_HELPFUL": {
+      "CURRENTLY_RATED_HELPFUL": 0,
+      "CURRENTLY_RATED_NOT_HELPFUL": 2,
+      "NEEDS_MORE_RATINGS": 4291
+    },
+    "CURRENTLY_RATED_NOT_HELPFUL": {
+      "CURRENTLY_RATED_HELPFUL": 0,
+      "CURRENTLY_RATED_NOT_HELPFUL": 947,
+      "NEEDS_MORE_RATINGS": 32
+    },
+    "NEEDS_MORE_RATINGS": {
+      "CURRENTLY_RATED_HELPFUL": 3,
+      "CURRENTLY_RATED_NOT_HELPFUL": 6744,
+      "NEEDS_MORE_RATINGS": 36382
+    }
+  },
+  "always_nmr_reference": 0.8910766306481271,
+  "recall_by_real_status": {
+    "CURRENTLY_RATED_HELPFUL": 0.0,
+    "CURRENTLY_RATED_NOT_HELPFUL": 0.9673135852911133,
+    "NEEDS_MORE_RATINGS": 0.8435623362470728
+  },
+  "rpr_bl": 295.9622829774496,
+  "rpr_tf_upper_bound": 13.047738603349952,
+  "inconsistency_rate_in_slice": 0.7404580152671756,
+  "wilcoxon_n": 15,
+  "wilcoxon_stat": 120.0,
+  "wilcoxon_p": 3.0517578125e-05,
+  "top_clusters": [
+    {
+      "cluster": 237886,
+      "posts": 33983,
+      "ratings": 18176,
+      "resolved_bl": 201,
+      "rpr_bl": 90.42786069651741,
+      "consumed_tf": 18176,
+      "resolved_tf": 0,
+      "rpr_tf": NaN,
+      "inconsistent": true,
+      "top": true
+    },
+    {
+      "cluster": 91789,
+      "posts": 18059,
+      "ratings": 94262,
+      "resolved_bl": 1318,
+      "rpr_bl": 71.51896813353567,
+      "consumed_tf": 94262,
+      "resolved_tf": 0,
+      "rpr_tf": NaN,
+      "inconsistent": true,
+      "top": true
+    },
+    {
+      "cluster": 123,
+      "posts": 16975,
+      "ratings": 898797,
+      "resolved_bl": 872,
+      "rpr_bl": 1030.730504587156,
+      "consumed_tf": 1280,
+      "resolved_tf": 16975,
+      "rpr_tf": 0.07540500736377025,
+      "inconsistent": true,
+      "top": true
+    },
+    {
+      "cluster": 4578,
+      "posts": 10591,
+      "ratings": 199920,
+      "resolved_bl": 1131,
+      "rpr_bl": 176.76392572944297,
+      "consumed_tf": 5,
+      "resolved_tf": 10591,
+      "rpr_tf": 0.0004720989519403267,
+      "inconsistent": true,
+      "top": true
+    },
+    {
+      "cluster": 2492,
+      "posts": 9651,
+      "ratings": 163548,
+      "resolved_bl": 1300,
+      "rpr_bl": 125.80615384615385,
+      "consumed_tf": 163548,
+      "resolved_tf": 0,
+      "rpr_tf": NaN,
+      "inconsistent": true,
+      "top": true
+    }
+  ]
+}

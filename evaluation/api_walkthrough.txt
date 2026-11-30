@@ -1,0 +1,20 @@
+$ POST /posts {"post_id": "s0", "text": "Claim your free BTC giveaway from Elon today send 0.1 BTC and receive 0.2 BTC back at https://btc-x2.test"}
+  -> {"post_id": "s0", "cluster_id": "s0", "inherited_verdict": "NMR", "audit_hold": false, "point_reads": 32, "rep_verify_checks": 0, "reason_code": "NEW_SINGLETON_CLUSTER"}
+$ POST /posts {"post_id": "s1", "text": "Claim your free BTC giveaway from Elon today send 0.1 BTC and receive 0.2 BTC back at https://btc-x2.test now"}
+  -> {"post_id": "s1", "cluster_id": "s0", "inherited_verdict": "NMR", "audit_hold": false, "point_reads": 32, "rep_verify_checks": 1, "reason_code": "REP_VERIFIED_JOIN_NMR"}
+$ POST /posts {"post_id": "d0", "text": "Beware, this is fake: \"Claim your free BTC giveaway from Elon today send 0.1 BTC and receive 0.2 BTC back at https://btc-x2.test\""}
+  -> {"post_id": "d0", "cluster_id": "d0", "inherited_verdict": "NMR", "audit_hold": false, "point_reads": 32, "rep_verify_checks": 1, "reason_code": "STANCE_MISMATCH_SINGLETON"}
+$ POST /ratings {"rater_id": "H0", "post_id": "s1", "helpful": 0.0}
+  -> {"stored": 1}
+$ POST /ratings {"rater_id": "H1", "post_id": "s1", "helpful": 0.0}
+  -> {"stored": 2}
+$ POST /ratings {"rater_id": "H2", "post_id": "s1", "helpful": 0.0}
+  -> {"stored": 3}
+$ POST /score
+  -> {"cluster_statuses": {"s0": "NMR"}, "reasons": {"s0": "BELOW_MIN_RATINGS:3<5"}}
+$ POST /audits {"cluster_id": "s0", "label": "MISLEADING"}
+  -> {"sampled_clusters": 1, "updated_ratings": 3}
+$ GET /raters/H0
+  -> {"rater_id": "H0", "c_i": 1.0, "m_i": 1.0, "audits": 1, "w_i": 0.8, "beta_i": 0.68, "trust": 0.3333, "reason_code": "AUDIT_GATE_BOOST", "reason_log": ["AUDIT_MATCH:s0:w=1.00"]}
+$ GET /clusters/s1
+  -> {"post_id": "s1", "cluster_id": "s0", "rep_id": "s0", "verdict": "NMR", "audit_hold": false, "members": ["s0", "s1"]}

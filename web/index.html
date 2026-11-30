@@ -1,0 +1,2570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TruthFold · Live Prototype &amp; Findings</title>
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #16181c;
+    --surface-2: #1d2026;
+    --hover: rgba(231, 233, 234, 0.045);
+    --border: #2f3336;
+    --text: #e7e9ea;
+    --muted: #8b9196;
+    --blue: #1d9bf0;
+    --blue-hover: #1a8cd8;
+    --blue-soft: rgba(29, 155, 240, 0.14);
+    --green: #00ba7c;
+    --green-soft: rgba(0, 186, 124, 0.14);
+    --amber: #ffd400;
+    --amber-soft: rgba(255, 212, 0, 0.13);
+    --red: #f4212e;
+    --red-soft: rgba(244, 33, 46, 0.14);
+    --purple: #7856ff;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.42;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 3-Column X Shell (wide 2-column on Findings & Lab) */
+  .app {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 268px minmax(0, 610px) 365px;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .app.wide-mode {
+    grid-template-columns: 268px minmax(0, 975px);
+  }
+  .app.wide-mode .right-rail { display: none; }
+
+  /* LEFT SIDEBAR (zero clipping, generous padding) */
+  .left-nav {
+    padding: 14px 16px 18px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 6px 10px 12px;
+    cursor: pointer;
+    border-radius: 14px;
+    margin-bottom: 6px;
+  }
+  .brand-row:hover { background: var(--hover); }
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1d9bf0 0%, #7856ff 100%);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(29, 155, 240, 0.28);
+  }
+  .brand-text strong {
+    display: block;
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .brand-text span {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 999px;
+    font-size: 15.5px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    width: 100%;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    text-align: left;
+  }
+  .nav-item-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .nav-item:hover { background: rgba(231, 233, 234, 0.09); }
+  .nav-item.active {
+    font-weight: 700;
+    background: rgba(29, 155, 240, 0.14);
+    color: #fff;
+  }
+  .nav-item.active svg { fill: var(--blue); }
+  .nav-item svg { width: 21px; height: 21px; fill: currentColor; flex-shrink: 0; }
+  .nav-badge {
+    font-size: 10.5px;
+    font-family: var(--mono);
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .nav-item.active .nav-badge {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+
+  .compose-cta {
+    margin-top: 14px;
+    width: 100%;
+    padding: 12px 0;
+    border-radius: 999px;
+    border: none;
+    background: var(--blue);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .compose-cta:hover { background: var(--blue-hover); }
+
+  .tour-cta {
+    margin-top: 8px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(29, 155, 240, 0.45);
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .tour-cta:hover { background: rgba(29, 155, 240, 0.22); }
+
+  .sidebar-meta {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid rgba(47, 51, 54, 0.75);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .sidebar-meta .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--green);
+    margin-right: 6px;
+    box-shadow: 0 0 8px var(--green);
+  }
+  .sidebar-meta code { font-family: var(--mono); color: var(--text); font-size: 11.5px; }
+
+  .account-box {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid rgba(47, 51, 54, 0.6);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .account-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 6px;
+  }
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+    color: #fff;
+    user-select: none;
+  }
+  .reset-full-btn {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .reset-full-btn:hover { color: var(--text); border-color: var(--muted); background: var(--hover); }
+
+  /* MAIN COLUMN */
+  .main-col {
+    border-right: 1px solid var(--border);
+    min-height: 100vh;
+    min-width: 0;
+  }
+  .app.wide-mode .main-col { border-right: none; }
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+
+  /* STICKY HEADER */
+  .feed-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    flex-wrap: wrap;
+  }
+  .header-title-wrap h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .header-title-wrap p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Segmented Switch */
+  .engine-switch {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .switch-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .switch-btn:hover { color: var(--text); }
+  .switch-btn.active-baseline { background: #2f3336; color: #fff; }
+  .switch-btn.active-tf {
+    background: var(--blue);
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(29, 155, 240, 0.35);
+  }
+
+  /* Feed Tabs */
+  .feed-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid rgba(47, 51, 54, 0.55);
+  }
+  .feed-tab {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 11px 0;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.15s;
+  }
+  .feed-tab:hover { background: rgba(231, 233, 234, 0.06); color: var(--text); }
+  .feed-tab.active { color: var(--text); font-weight: 700; }
+  .feed-tab.active::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 68px;
+    height: 3.5px;
+    border-radius: 999px;
+    background: var(--blue);
+  }
+
+  /* Welcome / Tour Strip (concise, dismissible) */
+  .intro-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    background: linear-gradient(90deg, rgba(29,155,240,0.12), rgba(120,86,255,0.10));
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .intro-strip span { color: var(--text); }
+  .intro-strip b { color: #fff; }
+  .intro-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .mini-btn {
+    border: none;
+    background: var(--blue);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .mini-btn:hover { background: var(--blue-hover); }
+  .mini-close {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+  .mini-close:hover { color: var(--text); }
+
+  /* COMPOSER */
+  .composer {
+    display: flex;
+    gap: 12px;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .composer-main { flex: 1; min-width: 0; }
+  .composer textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16.5px;
+    line-height: 1.38;
+    resize: none;
+    outline: none;
+    min-height: 46px;
+  }
+  .composer textarea::placeholder { color: var(--muted); }
+  .quick-fill {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 4px 0 10px;
+  }
+  .pill-chip {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--blue);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .pill-chip:hover { background: var(--blue-soft); border-color: rgba(29, 155, 240, 0.45); }
+  .composer-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 9px;
+    border-top: 1px solid rgba(47, 51, 54, 0.65);
+  }
+  .post-btn {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 7px 18px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .post-btn:hover { background: var(--blue-hover); }
+
+  /* TWEET CARD */
+  .tweet {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+    animation: slideIn 0.2s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .tweet:hover { background: var(--hover); }
+  .tweet-body { flex: 1; min-width: 0; }
+  .tweet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .tweet-author-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .role-badge {
+    font-size: 10.5px;
+    font-family: var(--mono);
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .display-name { font-weight: 700; color: var(--text); }
+  .verified { width: 15px; height: 15px; fill: var(--blue); vertical-align: -2px; }
+  .handle { color: var(--muted); font-size: 13.5px; }
+  .tweet-text {
+    font-size: 15px;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 9px;
+  }
+  .tweet-link { color: var(--blue); }
+
+  /* COMMUNITY NOTES CARD */
+  .cn-card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 7px 0 9px;
+    background: #000;
+  }
+  .cn-card.cn-tf-inherited { border-color: rgba(29, 155, 240, 0.55); }
+  .cn-card.cn-burst { border-color: rgba(255, 212, 0, 0.5); }
+  .cn-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .cn-head-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .cn-icon { width: 16px; height: 16px; fill: var(--blue); flex-shrink: 0; }
+  .cn-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .cn-tag.tf { background: var(--blue-soft); color: var(--blue); }
+  .cn-tag.rated { background: var(--green-soft); color: var(--green); }
+  .cn-tag.burst { background: var(--amber-soft); color: var(--amber); }
+  .cn-content { padding: 10px 13px; font-size: 13.5px; color: var(--text); line-height: 1.44; }
+  .cn-foot {
+    padding: 8px 13px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .status-strip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .status-strip.pending {
+    background: rgba(244, 33, 46, 0.11);
+    color: #ff6b73;
+    border: 1px solid rgba(244, 33, 46, 0.28);
+  }
+  .status-strip.safe {
+    background: var(--green-soft);
+    color: var(--green);
+    border: 1px solid rgba(0, 186, 124, 0.28);
+  }
+
+  .tweet-actions {
+    display: flex;
+    justify-content: space-between;
+    max-width: 400px;
+    color: var(--muted);
+    font-size: 12.5px;
+    margin-top: 3px;
+  }
+  .t-act { display: inline-flex; align-items: center; gap: 5px; }
+  .t-act svg { width: 16px; height: 16px; fill: currentColor; }
+
+  /* RIGHT SIDEBAR */
+  .right-rail {
+    padding: 12px 14px 24px 22px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .x-widget {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 14px 16px;
+    border: 1px solid rgba(47, 51, 54, 0.8);
+  }
+  .x-widget h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .x-widget h3 .tag {
+    font-size: 11px;
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--blue);
+    background: var(--blue-soft);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .stat-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .stat-box {
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .stat-box b {
+    display: block;
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-box span { font-size: 11.5px; color: var(--muted); }
+  .widget-desc { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
+  .slider-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  input[type=range] { width: 100%; accent-color: var(--blue); cursor: pointer; margin-bottom: 8px; }
+  .rail-btn {
+    width: 100%;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #eff3f4;
+    color: #0f1419;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .rail-btn:hover { opacity: 0.9; }
+  .rail-btn.outline { background: transparent; color: var(--text); }
+  .rail-btn.outline:hover { background: rgba(231, 233, 234, 0.08); }
+
+  .gate-row { margin-bottom: 9px; }
+  .gate-top { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+  .gate-track { height: 7px; border-radius: 999px; background: #000; overflow: hidden; }
+  .gate-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+  .gate-fill.good { background: var(--green); }
+  .gate-fill.bad { background: var(--red); }
+  .gate-fill.neutral { background: var(--blue); }
+  .audit-feedback {
+    font-size: 12px;
+    color: var(--green);
+    margin: 8px 0 0;
+    min-height: 16px;
+  }
+
+  /* FINDINGS & GRAPHS DASHBOARD */
+  .dash-body {
+    padding: 18px 22px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+  .kpi-val {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .chart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 18px;
+    min-width: 0;
+  }
+  .chart-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .chart-head h2 { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .chart-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+  .svg-wrap { width: 100%; overflow-x: auto; }
+  svg.chart-svg { width: 100%; height: auto; display: block; }
+  .chart-note {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: #000;
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .chart-note b { color: var(--text); }
+
+  /* Horizontal Latency Bars (no wrapping!) */
+  .lat-row {
+    display: grid;
+    grid-template-columns: 220px 1fr 165px;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .lat-track {
+    height: 11px;
+    border-radius: 999px;
+    background: #000;
+    border: 1px solid rgba(47, 51, 54, 0.7);
+    overflow: hidden;
+  }
+  .lat-fill { height: 100%; border-radius: 999px; }
+  .lat-val {
+    font-family: var(--mono);
+    font-size: 12px;
+    text-align: right;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  /* Dark Data Table */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th {
+    text-align: left;
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td {
+    padding: 10px 10px;
+    border-bottom: 1px solid rgba(47, 51, 54, 0.55);
+    vertical-align: top;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .mono { font-family: var(--mono); }
+  .pill-ok {
+    display: inline-block;
+    font-size: 11px;
+    font-family: var(--mono);
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--green-soft);
+    color: var(--green);
+  }
+
+  /* ENGINE LAB VIEW */
+  .lab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .lab-input {
+    width: 100%;
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 10px 12px;
+    resize: vertical;
+    min-height: 76px;
+    outline: none;
+  }
+  .lab-input:focus { border-color: var(--blue); }
+  .band-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 5px;
+    margin-top: 10px;
+  }
+  .band-cell {
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 4px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .band-cell.hit {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: var(--blue);
+    font-weight: 700;
+  }
+  .mf-badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+  .mf-chip {
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+  .mf-chip b { color: var(--blue); }
+
+  /* INTERACTIVE GUIDED TOUR (True Cutout Spotlight — immune to sticky stacking contexts) */
+  .tour-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.74);
+    z-index: 200;
+    display: none;
+  }
+  .tour-backdrop.open { display: block; }
+  .tour-spot {
+    position: fixed;
+    z-index: 210;
+    pointer-events: none;
+    border: 2.5px solid var(--blue);
+    border-radius: 16px;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.74), 0 0 28px rgba(29, 155, 240, 0.5);
+    transition: top 0.22s ease, left 0.22s ease, width 0.22s ease, height 0.22s ease;
+    display: none;
+  }
+  .tour-spot.open { display: block; }
+  .tour-click-shield {
+    position: fixed;
+    inset: 0;
+    z-index: 205;
+    display: none;
+  }
+  .tour-click-shield.open { display: block; }
+  body.tour-active .app,
+  body.tour-active .mobile-nav {
+    pointer-events: none !important;
+    user-select: none;
+  }
+  .tour-card {
+    position: fixed;
+    z-index: 220;
+    width: 380px;
+    max-width: calc(100vw - 24px);
+    background: #0f1216;
+    border: 1px solid rgba(29, 155, 240, 0.7);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85);
+    display: none;
+  }
+  .tour-card.open { display: block; }
+  .tour-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .tour-step-pill {
+    font-size: 11px;
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--blue);
+    background: var(--blue-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .tour-skip {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .tour-skip:hover { color: var(--text); }
+  .tour-card h4 {
+    margin: 0 0 6px;
+    font-size: 16.5px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .tour-card p {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    color: #cfd4d8;
+    line-height: 1.48;
+  }
+  .tour-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tour-dots { display: flex; gap: 5px; }
+  .tour-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--border);
+  }
+  .tour-dot.active { background: var(--blue); width: 18px; }
+  .tour-btns { display: flex; gap: 8px; }
+  .tour-btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .tour-btn:hover { background: var(--hover); }
+  .tour-btn.primary {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+  .tour-btn.primary:hover { background: var(--blue-hover); }
+
+  /* MOBILE BOTTOM NAV */
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, 0.94);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    grid-template-columns: repeat(3, 1fr);
+    padding: 6px 4px;
+  }
+  .mob-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 5px 0;
+    cursor: pointer;
+  }
+  .mob-btn.active { color: var(--blue); }
+  .mob-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+  @media (max-width: 1200px) {
+    .app { grid-template-columns: 78px 1fr 330px; }
+    .app.wide-mode { grid-template-columns: 78px 1fr; }
+    .brand-text, .nav-label, .nav-badge, .account-text, .reset-full-btn, .sidebar-meta, .tour-cta { display: none; }
+    .nav-item { justify-content: center; padding: 12px; }
+    .compose-cta { width: 46px; height: 46px; padding: 0; font-size: 0; margin: 14px auto 0; }
+    .compose-cta::after { content: "+"; font-size: 22px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .chart-grid-2, .lab-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 900px) {
+    .app, .app.wide-mode { grid-template-columns: 1fr; padding-bottom: 62px; }
+    .left-nav { display: none; }
+    .mobile-nav { display: grid; }
+    .main-col { border-right: none; }
+    .right-rail {
+      position: static;
+      height: auto;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .lat-row { grid-template-columns: 145px 1fr 130px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app-shell">
+  <!-- LEFT SIDEBAR -->
+  <aside class="left-nav">
+    <div class="brand-row" id="brand-home" title="Return to Live Feed">
+      <div class="brand-badge">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </div>
+      <div class="brand-text">
+        <strong>TruthFold</strong>
+        <span>CS6675 · Live Demo</span>
+      </div>
+    </div>
+
+    <nav class="nav-group" id="tour-nav" aria-label="Primary navigation">
+      <button class="nav-item active" data-view="feed">
+        <span class="nav-item-left">
+          <svg viewBox="0 0 24 24"><path d="M21.591 7.146L12.52 1.157c-.316-.21-.724-.21-1.04 0l-9.071 5.99c-.26.173-.409.456-.409.757v13.183c0 .502.418.913.929.913H9.14c.51 0 .929-.41.929-.913v-7.075h3.909v7.075c0 .502.417.913.928.913h6.165c.511 0 .929-.41.929-.913V7.904c0-.301-.158-.584-.408-.758z"/></svg>
+          <span class="nav-label">Live Feed</span>
+        </span>
+        <span class="nav-badge" id="nav-feed-count">6</span>
+      </button>
+
+      <button class="nav-item" data-view="findings" id="nav-findings-btn">
+        <span class="nav-item-left">
+          <svg viewBox="0 0 24 24"><path d="M4 20h16v-2H4v2zm2-4h3V8H6v8zm5 0h3V4h-3v12zm5 0h3v-6h-3v6z"/></svg>
+          <span class="nav-label">Findings</span>
+        </span>
+        <span class="nav-badge">H1–H3</span>
+      </button>
+
+      <button class="nav-item" data-view="lab" id="nav-lab-btn">
+        <span class="nav-item-left">
+          <svg viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
+          <span class="nav-label">Engine Lab</span>
+        </span>
+        <span class="nav-badge">LSH+MF</span>
+      </button>
+    </nav>
+
+    <button class="tour-cta" id="btn-start-tour" style="margin-top:14px;">✦ Take Guided Tour</button>
+
+    <div class="sidebar-meta">
+      <div><span class="dot"></span><b>In-Browser Engine</b></div>
+      <div style="margin-top:4px;">32-Band MinHash &middot; Bridging MF</div>
+      <div style="margin-top:2px;">MF solve: <code id="sidebar-mf-ms">— ms</code></div>
+    </div>
+
+    <div class="account-box">
+      <div class="account-row">
+        <div class="avatar" style="background:linear-gradient(135deg,#1d9bf0,#7856ff)">BR</div>
+        <div class="account-text">
+          <div style="font-weight:700;font-size:14px;">Breejesh Rathod</div>
+          <div style="color:var(--muted);font-size:12px;">@brathod7 &middot; OMSCS</div>
+        </div>
+      </div>
+      <button type="button" class="reset-full-btn" id="btn-reset-demo">↺ Reset Demo State</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT COLUMN -->
+  <main class="main-col">
+
+    <!-- ===================== VIEW 1 & 2: LIVE FEED / NOTES ===================== -->
+    <section class="view-panel active" id="view-feed">
+      <div class="feed-header">
+        <div class="mode-bar">
+          <div class="header-title-wrap">
+            <h1 id="feed-heading">For you</h1>
+            <p id="feed-subtitle">Compare per-post Community Notes vs. TruthFold claim-level verdicts</p>
+          </div>
+          <div class="engine-switch" id="tour-toggle" role="group" aria-label="Engine comparison">
+            <button class="switch-btn" id="mode-baseline">Standard X</button>
+            <button class="switch-btn active-tf" id="mode-truthfold">✦ TruthFold</button>
+          </div>
+        </div>
+        <div class="feed-tabs">
+          <button class="feed-tab active" data-filter="all">All Examples (6)</button>
+          <button class="feed-tab" data-filter="scam">Scam Copies</button>
+          <button class="feed-tab" data-filter="safety">Safety Guards (F3/M3)</button>
+        </div>
+      </div>
+
+      <!-- Concise Guided Tour Welcome Strip -->
+      <div class="intro-strip" id="intro-strip">
+        <span><b>New here?</b> See how TruthFold labels duplicate scams in &lt;1 ms, blocks rating surges, and damps colluders.</span>
+        <div class="intro-actions">
+          <button type="button" class="mini-btn" id="btn-banner-tour">Start 60s Tour</button>
+          <button type="button" class="mini-close" id="btn-dismiss-intro" aria-label="Dismiss">&times;</button>
+        </div>
+      </div>
+
+      <!-- Live Composer -->
+      <div class="composer" id="tour-composer">
+        <div class="avatar" style="background:linear-gradient(135deg,#1d9bf0,#7856ff)">BR</div>
+        <div class="composer-main">
+          <textarea id="compose-text" placeholder="Type a tweet or click a quick-fill chip to test TruthFold live..."></textarea>
+          <div class="quick-fill">
+            <button type="button" class="pill-chip" data-fill="copy">+ Paste Scam Copy</button>
+            <button type="button" class="pill-chip" data-fill="debunk">+ Quote to Debunk</button>
+            <button type="button" class="pill-chip" data-fill="photo">+ Unrelated Photo</button>
+            <button type="button" class="pill-chip" data-fill="cjk">+ Japanese Scam</button>
+          </div>
+          <div class="composer-foot">
+            <span style="font-size:12px;color:var(--muted)" id="compose-meta">k=128 MinHash (32&times;4 bands) &middot; Rep Verify &tau;&ge;0.50</span>
+            <button type="button" class="post-btn" id="btn-post">Post</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simplified 6-Post Stream -->
+      <div id="feed-stream"></div>
+    </section>
+
+    <!-- ===================== VIEW 3: FINDINGS & GRAPHS ===================== -->
+    <section class="view-panel" id="view-findings">
+      <div class="feed-header">
+        <div class="mode-bar">
+          <div class="header-title-wrap">
+            <h1>Empirical Findings &amp; Evaluation Graphs</h1>
+            <p>CS6675 Final Project &middot; 3.2M Public Community Notes + 1,196 CheckThat! Tweets + Cassandra 4.1</p>
+          </div>
+          <button type="button" class="pill-chip" onclick="switchView('feed')">← Back to Live Feed</button>
+        </div>
+      </div>
+
+      <div class="dash-body">
+        <!-- KPI Row -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Inheritance Pool (O)</div>
+            <div class="kpi-val" style="color:var(--blue)">165,548</div>
+            <div class="kpi-sub">Pending notes beside a Helpful twin (3.2M snapshot)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Rating Leverage (H1)</div>
+            <div class="kpi-val" style="color:var(--green)">22.7&times;</div>
+            <div class="kpi-sub">295.96 &rarr; 13.05 ratings/resolved (p=3.05e-5)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Clique Attack Drop (H2)</div>
+            <div class="kpi-val" style="color:var(--amber)">94% &rarr; 1%</div>
+            <div class="kpi-sub">k=5 camouflaged colluders; 26% &rarr; 4% at k=10</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">False Carry-Over (F3)</div>
+            <div class="kpi-val" style="color:var(--green)">0.0%</div>
+            <div class="kpi-sub">0 false matches on 1,196 tweets &middot; 0.82 ms p50</div>
+          </div>
+        </div>
+
+        <!-- Row 1: Pair Matching + Planted Clique -->
+        <div class="chart-grid-2">
+          <div class="chart-card">
+            <div class="chart-head">
+              <div>
+                <h2>Claim Matching vs. Embedding Ablation</h2>
+                <p>1,196 CheckThat! tweets (402 gold same-claim pairs)</p>
+              </div>
+              <div class="engine-switch">
+                <button class="switch-btn active-tf" id="c1-pairs">Pair F1</button>
+                <button class="switch-btn" id="c1-carry">Carry-Over</button>
+              </div>
+            </div>
+            <div class="svg-wrap" id="chart-pairs"></div>
+            <div class="chart-legend" id="chart-pairs-legend"></div>
+            <div class="chart-note" id="chart-pairs-note"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head">
+              <div>
+                <h2>Planted-Clique Adversarial Sweep (H2)</h2>
+                <p>5 seeds/cell &middot; Camouflaged colluders (scale=1.0)</p>
+              </div>
+              <div class="engine-switch">
+                <button class="switch-btn active-tf" id="c2-attack">Attack %</button>
+                <button class="switch-btn" id="c2-infl">Influence</button>
+              </div>
+            </div>
+            <div class="svg-wrap" id="chart-clique"></div>
+            <div class="chart-legend">
+              <span class="leg-item"><span class="leg-dot" style="background:#71767b"></span>Baseline (Agreement)</span>
+              <span class="leg-item"><span class="leg-dot" style="background:#f4212e"></span>CI2 Global Trust (Broken)</span>
+              <span class="leg-item"><span class="leg-dot" style="background:#00ba7c"></span>CI3 Gate-Weighted (Fixed)</span>
+            </div>
+            <div class="chart-note">
+              <b>Key Finding:</b> Global EigenTrust rewarded colluder volume (<b>94%</b> flips at k=5). Switching vote weights to per-rater shrinkage gates <b>w<sub>i</sub></b> cut flips to <b>1%</b> (k=5) and <b>4%</b> (k=10, 9/9 cells lower, p=8.7e-12).
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Latency & Storage Benchmark -->
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h2>Online 32-Band Insert Latency &amp; Storage Parity</h2>
+              <p>SQLite vs. Apache Cassandra 4.1.12 (500 posts &times; 32 bands = 15,917 rows &middot; 0 candidate mismatches)</p>
+            </div>
+            <span class="pill-ok">100% Parity &middot; 30-day TTL Verified</span>
+          </div>
+          <div id="chart-latency"></div>
+          <div class="chart-note">
+            <b>Takeaway:</b> Issuing 32 band reads concurrently via Cassandra async futures drops p50 latency <b>22&times;</b> (498.3 ms &rarr; <b>22.5 ms</b>), while the local SQLite engine processes 15,021 CheckThat! inserts at <b>0.82 ms</b> p50 (<b>1.97 ms</b> p99).
+          </div>
+        </div>
+
+        <!-- Row 3: Holm-Adjusted Hypothesis Table -->
+        <div class="chart-card">
+          <div class="chart-head">
+            <div>
+              <h2>Holm-Bonferroni Hypothesis Verification (H1–H3)</h2>
+              <p>Pre-registered tests across the 21 Nov snapshot slice (1.89M ratings) and 45-run clique sweep</p>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Hypothesis</th>
+                  <th>Test &amp; Sample</th>
+                  <th>Baseline vs. TruthFold</th>
+                  <th>Raw p</th>
+                  <th>Holm p<sub>adj</sub></th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>H1</b> &middot; Rating Efficiency &amp; Safety</td>
+                  <td>Wilcoxon signed-rank (n=15 clusters)</td>
+                  <td class="mono">295.96 &rarr; 13.05 RPR &middot; 0.0% FCR</td>
+                  <td class="mono">3.05e-5</td>
+                  <td class="mono">3.05e-5</td>
+                  <td><span class="pill-ok">Supported</span></td>
+                </tr>
+                <tr>
+                  <td><b>H2</b> &middot; Clique Resistance</td>
+                  <td>Wilcoxon (n=45 runs, 9/9 cells lower)</td>
+                  <td class="mono">26% &rarr; 4% attack (k=10)</td>
+                  <td class="mono">8.73e-12</td>
+                  <td class="mono">1.75e-11</td>
+                  <td><span class="pill-ok">Supported</span></td>
+                </tr>
+                <tr>
+                  <td><b>H3</b> &middot; Cross-Copy Consistency</td>
+                  <td>Binomial sign test (inconsistency)</td>
+                  <td class="mono">74.0% inconsistent &rarr; 0% in cluster</td>
+                  <td class="mono">6.31e-30</td>
+                  <td class="mono">1.89e-29</td>
+                  <td><span class="pill-ok">Supported</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW 4: ENGINE LAB ===================== -->
+    <section class="view-panel" id="view-lab">
+      <div class="feed-header">
+        <div class="mode-bar">
+          <div class="header-title-wrap">
+            <h1>In-Browser Engine Lab</h1>
+            <p>Inspect live 32-band MinHash LSH keys, stance tokens, and real-time Bridging Matrix Factorization</p>
+          </div>
+          <button type="button" class="post-btn" id="btn-rerun-mf">Re-run MF Solver</button>
+        </div>
+      </div>
+
+      <div class="dash-body">
+        <div class="lab-grid">
+          <div class="chart-card">
+            <div class="chart-head">
+              <div>
+                <h2>1. ClaimFold 32-Band LSH Inspector</h2>
+                <p>Type any text to inspect its 128-perm MinHash bands (32&times;4) &amp; candidate hits</p>
+              </div>
+            </div>
+            <textarea class="lab-input" id="lab-text"></textarea>
+            <div class="mf-badge-row" id="lab-lsh-badges"></div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">32 MinHash Band Buckets (blue = hit on active cluster index):</div>
+            <div class="band-grid" id="lab-band-grid"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-head">
+              <div>
+                <h2>2. Live Bridging Matrix Factorization</h2>
+                <p>Exact regularized Community Notes loss (&lambda;<sub>i</sub>=0.15, &lambda;<sub>f</sub>=0.03) solved in JS</p>
+              </div>
+            </div>
+            <div class="mf-badge-row" id="lab-mf-summary"></div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Cluster</th>
+                  <th>Intercept b<sub>n</sub></th>
+                  <th>Factor p<sub>n</sub></th>
+                  <th>Gate Rule</th>
+                  <th>Verdict</th>
+                </tr>
+              </thead>
+              <tbody id="lab-mf-table"></tbody>
+            </table>
+            <div class="chart-note" style="margin-top:12px;">
+              <b>How it works:</b> Minimizes <code>&Sigma; w<sub>u</sub>(r<sub>un</sub> &minus; (&mu; + b<sub>u</sub> + b<sub>n</sub> + p<sub>u</sub>p<sub>n</sub>))&sup2;</code> across 48 polarized raters (24 Left + 24 Right) directly in your browser. Promotion requires <code>b<sub>n</sub> &ge; 0.40</code> and <code>|p<sub>n</sub>| &lt; 0.50</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- RIGHT SIDEBAR -->
+  <aside class="right-rail">
+    <!-- Widget 1: Live Impact -->
+    <div class="x-widget" id="tour-impact">
+      <h3><span id="impact-heading">TruthFold Active</span><span class="tag" id="impact-tag">LSH + MF</span></h3>
+      <div class="stat-pair">
+        <div class="stat-box">
+          <b id="stat-covered" style="color:var(--green)">3 / 3</b>
+          <span>scam copies labeled</span>
+        </div>
+        <div class="stat-box">
+          <b id="stat-effort" style="color:var(--blue)">3.0&times;</b>
+          <span>less rating work</span>
+        </div>
+      </div>
+      <p class="widget-desc" id="impact-sub">
+        One bridging verdict on <b>s0</b> automatically covers every Rep-Verified copy in &lt;1 ms, with <b>0%</b> false carry-over.
+      </p>
+      <button class="rail-btn outline" id="btn-toggle-compare">Switch to Standard X</button>
+    </div>
+
+    <!-- Widget 2: M3 Burst Guard -->
+    <div class="x-widget" id="tour-burst">
+      <h3><span>Burst Guard</span><span class="tag">M3</span></h3>
+      <p class="widget-desc">Drag the slider to simulate a coordinated rating surge on the <b>Breaking Markets</b> bank-rumor post.</p>
+      <div class="slider-row">
+        <span>Arrival Rate (&nu;<sub>k</sub>)</span>
+        <span style="color:var(--blue);font-family:var(--mono)" id="rpm-label">10 / min</span>
+      </div>
+      <input type="range" id="rpm-slider" min="10" max="600" step="10" value="10">
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;" id="burst-status-txt">
+        Calm traffic: requires <b>4</b> net helpful votes/side &rarr; <b style="color:var(--green)">Helpful</b>
+      </div>
+      <button class="rail-btn outline" id="btn-surge-500">Trigger 500/min Surge</button>
+    </div>
+
+    <!-- Widget 3: M4 AnchorTrust Rater Gate -->
+    <div class="x-widget" id="tour-gate">
+      <h3><span>Rater Trust Gate</span><span class="tag">M4</span></h3>
+      <p class="widget-desc">External ClaimReview audits boost honest raters and damp camouflaged colluders.</p>
+      <div id="gate-bars"></div>
+      <button class="rail-btn" id="btn-audit-clique" style="margin-top:6px;">Run Colluder Audit (4&times;)</button>
+      <div class="audit-feedback" id="audit-feedback"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- GUIDED TOUR OVERLAY -->
+<div class="tour-backdrop" id="tour-backdrop"></div>
+<div class="tour-click-shield" id="tour-shield"></div>
+<div class="tour-spot" id="tour-spot"></div>
+<div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+  <div class="tour-top">
+    <span class="tour-step-pill" id="tour-step-pill">STEP 1 OF 6</span>
+    <button type="button" class="tour-skip" id="tour-skip">Skip tour</button>
+  </div>
+  <h4 id="tour-title">Welcome to TruthFold</h4>
+  <p id="tour-body"></p>
+  <div class="tour-foot">
+    <div class="tour-dots" id="tour-dots"></div>
+    <div class="tour-btns">
+      <button type="button" class="tour-btn" id="tour-prev">Back</button>
+      <button type="button" class="tour-btn primary" id="tour-next">Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="mobile-nav" aria-label="Mobile navigation">
+  <button class="mob-btn active" data-view="feed">
+    <svg viewBox="0 0 24 24"><path d="M21.591 7.146L12.52 1.157c-.316-.21-.724-.21-1.04 0l-9.071 5.99c-.26.173-.409.456-.409.757v13.183c0 .502.418.913.929.913H9.14c.51 0 .929-.41.929-.913v-7.075h3.909v7.075c0 .502.417.913.928.913h6.165c.511 0 .929-.41.929-.913V7.904c0-.301-.158-.584-.408-.758z"/></svg>
+    <span>Feed</span>
+  </button>
+  <button class="mob-btn" data-view="findings">
+    <svg viewBox="0 0 24 24"><path d="M4 20h16v-2H4v2zm2-4h3V8H6v8zm5 0h3V4h-3v12zm5 0h3v-6h-3v6z"/></svg>
+    <span>Findings</span>
+  </button>
+  <button class="mob-btn" data-view="lab">
+    <svg viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
+    <span>Lab</span>
+  </button>
+</nav>
+
+<script>
+/* ============================================================================
+   TruthFold Full In-Browser Engine
+   - Shingling: word 3-grams + CJK char 5-grams + CRC32 32-bit hashes
+   - MinHash LSH: k=128 perms, b=32 bands x r=4 rows, band index lookup
+   - Stance Guard: negation/debunk tokens + quoted-span detector
+   - Bridging MF: real regularized Adam solver over Community Notes objective
+   - M3 Burst Guard + M4 AnchorTrust Shrinkage Gate
+   ============================================================================ */
+const TruthFoldLocal = (() => {
+  const URL_RE = /https?:\/\/\S+/g;
+  const LATIN_TOK_RE = /[a-z0-9]+/g;
+  const CJK_RE = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff]/g;
+  const TOKEN_RE = /[a-z0-9']+/g;
+  const QUOTE_SPAN_RE = /["“”「」'‘’]([^"“”「」]{12,})["“”「」'‘’]/g;
+  const MERSENNE_P = 2147483647;
+
+  const STANCE_TOKENS = new Set([
+    "not", "no", "never", "isn't", "isnt", "aren't", "arent", "wasn't", "wasnt",
+    "doesn't", "doesnt", "don't", "dont", "fake", "false", "hoax", "scam", "phishing",
+    "misleading", "debunked", "beware", "warning", "impersonating", "impersonator"
+  ]);
+
+  const CRC_TABLE = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    CRC_TABLE[i] = c >>> 0;
+  }
+  function crc32(str) {
+    const bytes = new TextEncoder().encode(str);
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function normalizeText(text) {
+    if (!text) return "";
+    return text.normalize("NFKC").toLowerCase().trim().replace(/\s+/g, " ");
+  }
+
+  function shingleText(text, wordK = 3, cjkK = 5) {
+    const norm = normalizeText(text);
+    const shingles = new Set();
+    if (!norm) return shingles;
+    const urls = (norm.match(URL_RE) || []).map(u => u.replace(/[).,;!?]+$/, ""));
+    const body = norm.replace(URL_RE, " ");
+
+    const toks = (body.match(LATIN_TOK_RE) || []).concat(urls);
+    if (toks.length >= wordK) {
+      for (let i = 0; i <= toks.length - wordK; i++) {
+        shingles.add(crc32(toks.slice(i, i + wordK).join(" ")));
+      }
+    }
+    const cjkChars = (body.match(CJK_RE) || []).join("");
+    if (cjkChars.length >= cjkK) {
+      for (let i = 0; i <= cjkChars.length - cjkK; i++) {
+        shingles.add(crc32("cjk:" + cjkChars.slice(i, i + cjkK)));
+      }
+    }
+    if (shingles.size === 0 && urls.length > 0) {
+      urls.forEach(u => shingles.add(crc32("url:" + u)));
+    }
+    return shingles;
+  }
+
+  function exactJaccard(a, b) {
+    if (!a.size || !b.size) return 0.0;
+    let inter = 0;
+    const [small, large] = a.size <= b.size ? [a, b] : [b, a];
+    for (const item of small) if (large.has(item)) inter++;
+    const union = a.size + b.size - inter;
+    return union > 0 ? inter / union : 0.0;
+  }
+
+  function stanceSignature(text) {
+    const norm = normalizeText(text);
+    const marks = new Set();
+    const toks = norm.match(TOKEN_RE) || [];
+    for (const t of toks) if (STANCE_TOKENS.has(t)) marks.add(t);
+    let quotedLen = 0, m;
+    QUOTE_SPAN_RE.lastIndex = 0;
+    while ((m = QUOTE_SPAN_RE.exec(norm)) !== null) quotedLen += m[1].length;
+    if (norm.length > 0 && quotedLen >= 0.4 * norm.length) marks.add("QUOTE");
+    return marks;
+  }
+
+  function stanceCompatible(a, b) {
+    if (a.size !== b.size) return false;
+    for (const x of a) if (!b.has(x)) return false;
+    return true;
+  }
+
+  function effectiveBurstRate(rpm, baselineRpm = 0) {
+    const theta = Math.max(50.0, 3.0 * Math.max(0.0, baselineRpm));
+    return (50.0 * rpm) / theta;
+  }
+
+  function burstFloor(nuEff) {
+    return 4 + Math.ceil(2.7 * Math.log2(1.0 + nuEff / 50.0));
+  }
+
+  function fitBridgingMF(ratings, raterWeights = null, opts = {}) {
+    const t0 = performance.now();
+    const lamI = opts.lamI ?? 0.15;
+    const lamF = opts.lamF ?? 0.03;
+    const steps = opts.steps ?? 260;
+    const lr = opts.lr ?? 0.08;
+
+    const users = [...new Set(ratings.map(r => r[0]))].sort();
+    const items = [...new Set(ratings.map(r => r[1]))].sort();
+    const uIdx = new Map(users.map((u, i) => [u, i]));
+    const nIdx = new Map(items.map((n, i) => [n, i]));
+    const nU = users.length, nI = items.length;
+
+    const uArr = new Int32Array(ratings.length);
+    const iArr = new Int32Array(ratings.length);
+    const rArr = new Float64Array(ratings.length);
+    const wArr = new Float64Array(ratings.length);
+    let rSum = 0, wSum = 0;
+
+    for (let k = 0; k < ratings.length; k++) {
+      uArr[k] = uIdx.get(ratings[k][0]);
+      iArr[k] = nIdx.get(ratings[k][1]);
+      rArr[k] = ratings[k][2];
+      const w = raterWeights ? Math.max(0, raterWeights.get(ratings[k][0]) ?? 0.7) : 1.0;
+      wArr[k] = w;
+      rSum += rArr[k];
+      wSum += w;
+    }
+    const meanW = wSum > 0 ? wSum / ratings.length : 1.0;
+    for (let k = 0; k < ratings.length; k++) wArr[k] /= meanW;
+
+    const dim = 1 + 2 * nU + 2 * nI;
+    const x = new Float64Array(dim);
+    const g = new Float64Array(dim);
+    const m1 = new Float64Array(dim);
+    const m2 = new Float64Array(dim);
+    const rng = mulberry32(6675);
+    x[0] = rSum / Math.max(1, ratings.length);
+    for (let i = 1 + nU + nI; i < dim; i++) x[i] = (rng() - 0.5) * 0.1;
+
+    const offBu = 1, offBn = 1 + nU, offPu = 1 + nU + nI, offPn = 1 + 2 * nU + nI;
+    const b1 = 0.9, b2 = 0.999, eps = 1e-8;
+
+    for (let step = 1; step <= steps; step++) {
+      g.fill(0);
+      const mu = x[0];
+      for (let k = 0; k < ratings.length; k++) {
+        const u = uArr[k], n = iArr[k];
+        const pred = mu + x[offBu + u] + x[offBn + n] + x[offPu + u] * x[offPn + n];
+        const diff = 2.0 * wArr[k] * (pred - rArr[k]);
+        g[0] += diff;
+        g[offBu + u] += diff;
+        g[offBn + n] += diff;
+        g[offPu + u] += diff * x[offPn + n];
+        g[offPn + n] += diff * x[offPu + u];
+      }
+      g[0] += 2.0 * lamI * x[0];
+      for (let u = 0; u < nU; u++) {
+        g[offBu + u] += 2.0 * lamI * x[offBu + u];
+        g[offPu + u] += 2.0 * lamF * x[offPu + u];
+      }
+      for (let n = 0; n < nI; n++) {
+        g[offBn + n] += 2.0 * lamI * x[offBn + n];
+        g[offPn + n] += 2.0 * lamF * x[offPn + n];
+      }
+      const c1 = 1 - Math.pow(b1, step), c2 = 1 - Math.pow(b2, step);
+      for (let i = 0; i < dim; i++) {
+        m1[i] = b1 * m1[i] + (1 - b1) * g[i];
+        m2[i] = b2 * m2[i] + (1 - b2) * g[i] * g[i];
+        x[i] -= lr * (m1[i] / c1) / (Math.sqrt(m2[i] / c2) + eps);
+      }
+    }
+
+    const b_n = {}, p_n = {}, p_u = {};
+    users.forEach((u, i) => { p_u[u] = x[offPu + i]; });
+    items.forEach((n, i) => { b_n[n] = x[offBn + i]; p_n[n] = x[offPn + i]; });
+    return { mu: x[0], b_n, p_n, p_u, steps, elapsed_ms: +(performance.now() - t0).toFixed(2) };
+  }
+
+  class Engine {
+    constructor() {
+      this.k = 128; this.b = 32; this.r = 4; this.tau = 0.50;
+      this.w0 = 0.70; this.kappa = 2.0;
+      const rng = mulberry32(6675);
+      this.A = new Uint32Array(this.k);
+      this.C = new Uint32Array(this.k);
+      for (let i = 0; i < this.k; i++) {
+        this.A[i] = 1 + Math.floor(rng() * (MERSENNE_P - 2));
+        this.C[i] = Math.floor(rng() * (MERSENNE_P - 1));
+      }
+      this.reset();
+    }
+
+    reset() {
+      this.clusters = new Map();
+      this.bandIndex = Array.from({ length: this.b }, () => new Map());
+      this.ledger = new Map();
+      this.lastFit = null;
+    }
+
+    minhashSignature(shingles) {
+      const sig = new Uint32Array(this.k);
+      if (!shingles.size) return sig;
+      sig.fill(MERSENNE_P);
+      for (const s of shingles) {
+        const sv = s % MERSENNE_P;
+        for (let i = 0; i < this.k; i++) {
+          const h = (this.A[i] * sv + this.C[i]) % MERSENNE_P;
+          if (h < sig[i]) sig[i] = h;
+        }
+      }
+      return sig;
+    }
+
+    bandKeys(sig) {
+      const keys = new Array(this.b);
+      for (let band = 0; band < this.b; band++) {
+        let key = 0;
+        const base = band * this.r;
+        for (let j = 0; j < this.r; j++) key = ((key * 1000003) + sig[base + j]) % 9007199254740881;
+        keys[band] = key;
+      }
+      return keys;
+    }
+
+    inspectText(text) {
+      const t0 = performance.now();
+      const sh = shingleText(text);
+      const st = [...stanceSignature(text)].sort();
+      const sig = this.minhashSignature(sh);
+      const bkeys = this.bandKeys(sig);
+      const hits = [];
+      const candSet = new Set();
+      for (let band = 0; band < this.b; band++) {
+        const rep = this.bandIndex[band].get(bkeys[band]) ?? null;
+        if (rep) candSet.add(rep);
+        hits.push({ band, key: bkeys[band].toString(16).slice(0, 6), hitRep: rep });
+      }
+      const candidates = [];
+      for (const rep of candSet) {
+        const cl = this.clusters.get(rep);
+        if (!cl) continue;
+        const j = exactJaccard(sh, cl.repShingles);
+        candidates.push({
+          repId: rep, verdict: cl.verdict, jaccard: +j.toFixed(3),
+          passesTau: j >= this.tau, stanceOk: stanceCompatible(new Set(st), cl.repStance)
+        });
+      }
+      return {
+        shingleCount: sh.size, stanceTokens: st, bands: hits,
+        bandHits: hits.filter(h => h.hitRep).length, candidates,
+        elapsedMs: +(performance.now() - t0).toFixed(2)
+      };
+    }
+
+    insertPost(postId, text) {
+      const t0 = performance.now();
+      const sh = shingleText(text);
+      const st = stanceSignature(text);
+      const sig = this.minhashSignature(sh);
+      const bkeys = this.bandKeys(sig);
+
+      const candIds = new Set();
+      let bandHits = 0;
+      for (let band = 0; band < this.b; band++) {
+        const rep = this.bandIndex[band].get(bkeys[band]);
+        if (rep) { candIds.add(rep); bandHits++; }
+      }
+
+      let bestCluster = null, bestJ = 0.0, stanceBlocked = false;
+      for (const rep of candIds) {
+        const cl = this.clusters.get(rep);
+        if (!cl) continue;
+        const j = exactJaccard(sh, cl.repShingles);
+        if (j >= this.tau && j > bestJ) {
+          if (stanceCompatible(st, cl.repStance)) {
+            bestJ = j; bestCluster = cl;
+          } else {
+            stanceBlocked = true;
+          }
+        }
+      }
+
+      const elapsed = Math.max(0.18, +(performance.now() - t0).toFixed(2));
+      if (bestCluster) {
+        bestCluster.members.push(postId);
+        return {
+          cluster_id: bestCluster.clusterId,
+          inherited_verdict: bestCluster.verdict,
+          jaccard_with_rep: +bestJ.toFixed(3),
+          latency_ms: elapsed,
+          band_hits: bandHits,
+          reason_code: bestCluster.verdict === "HELPFUL" ? "REP_VERIFIED_INHERITANCE" : "REP_VERIFIED_JOIN_NMR"
+        };
+      }
+
+      const newCl = { clusterId: postId, repText: text, repShingles: sh, repStance: st, verdict: "NMR", members: [postId] };
+      this.clusters.set(postId, newCl);
+      for (let band = 0; band < this.b; band++) {
+        if (!this.bandIndex[band].has(bkeys[band])) this.bandIndex[band].set(bkeys[band], postId);
+      }
+      return {
+        cluster_id: postId, inherited_verdict: "NMR", jaccard_with_rep: 1.0,
+        latency_ms: elapsed, band_hits: bandHits,
+        reason_code: stanceBlocked ? "STANCE_MISMATCH_SINGLETON" : "NEW_SINGLETON_CLUSTER"
+      };
+    }
+
+    runBridgingMF(ratings, burstRpm = 10) {
+      const weights = new Map();
+      for (const [u] of ratings) weights.set(u, this.getRaterGate(u).w_i);
+      const fit = fitBridgingMF(ratings, weights);
+      this.lastFit = fit;
+
+      for (const cid of ["s0", "burst_0", "jp_0"]) {
+        const bn = fit.b_n[cid] ?? 0;
+        const pn = fit.p_n[cid] ?? 0;
+        const passesMF = bn >= 0.40 && Math.abs(pn) < 0.50;
+        let status = passesMF ? "HELPFUL" : "NMR";
+        if (cid === "burst_0" && passesMF) {
+          const nuEff = effectiveBurstRate(burstRpm, 0);
+          const req = nuEff > 50 ? burstFloor(nuEff) : 4;
+          if (nuEff > 50 && 8 < req) status = "NMR";
+        }
+        const cl = this.clusters.get(cid);
+        if (cl) cl.verdict = status;
+      }
+      return fit;
+    }
+
+    scoreBurst(rpm, baselineRpm = 0) {
+      const nuEff = effectiveBurstRate(rpm, baselineRpm);
+      const req = nuEff > 50.0 ? burstFloor(nuEff) : 4;
+      const bn = this.lastFit ? (this.lastFit.b_n["burst_0"] ?? 0.5) : 0.5;
+      const pn = this.lastFit ? (this.lastFit.p_n["burst_0"] ?? 0.0) : 0.0;
+      const passesMF = bn >= 0.40 && Math.abs(pn) < 0.50;
+      const held = !passesMF || (nuEff > 50.0 && 8 < req);
+      return {
+        status: held ? "NMR" : "HELPFUL",
+        reason: held ? `BURST_GUARD_HOLD:nu=${rpm.toFixed(1)},req=${req}` : "BRIDGING_HELPFUL",
+        n_min: req, b_n: +bn.toFixed(3), p_n: +pn.toFixed(3)
+      };
+    }
+
+    recordAudit(raterIds, agreed) {
+      for (const id of raterIds) {
+        let e = this.ledger.get(id);
+        if (!e) { e = { c_i: 0.0, m_i: 0.0, audits: 0 }; this.ledger.set(id, e); }
+        e.m_i += 1.0;
+        if (agreed) e.c_i += 1.0;
+        e.audits += 1;
+      }
+    }
+
+    getRaterGate(raterId) {
+      const e = this.ledger.get(raterId);
+      if (!e || e.m_i <= 0) return { rater_id: raterId, audits: 0, w_i: this.w0 };
+      const rho = Math.max(0.0, 2.0 * (e.c_i / e.m_i) - 1.0);
+      const w_i = (this.kappa * this.w0 + e.m_i * rho) / (this.kappa + e.m_i);
+      return { rater_id: raterId, audits: e.audits, w_i: +w_i.toFixed(4) };
+    }
+  }
+
+  return { Engine };
+})();
+
+/* ============================================================================
+   App State & Clean 6-Post Scenario (every post illustrates 1 clear concept)
+   ============================================================================ */
+const SCAM = "Claim your free BTC giveaway from Elon today send 0.1 BTC and receive 0.2 BTC back at https://btc-x2.test";
+const JP_SCAM = "有名投資家の仮想通貨プレゼント企画今すぐ応募すると全員に配布されます";
+
+const engine = new TruthFoldLocal.Engine();
+
+let CURRENT_VIEW = "feed";
+let MODE = "truthfold";
+let FILTER = "all";
+let SEQ = 3;
+let BURST_STATUS = "HELPFUL";
+let BURST_RPM = 10;
+let BURST_REQ = 4;
+let COLLUDER_AUDITED = false;
+let POSTS = [];
+let DEMO_RATINGS = [];
+
+const AUTHORS = [
+  { name: "CryptoGiveaway Alerts", handle: "@elon_btc_drop", bg: "#f91880", verified: true },
+  { name: "BTC Bonus Official", handle: "@btc_x2_official", bg: "#ff7a00", verified: true },
+  { name: "Web3 Airdrop Live", handle: "@web3_claim_now", bg: "#7856ff", verified: false },
+  { name: "Security Watch", handle: "@sec_debunker", bg: "#00ba7c", verified: true },
+  { name: "Breaking Markets", handle: "@wire_alerts_24", bg: "#ffd400", verified: true },
+  { name: "Atlanta Nature", handle: "@atl_trails", bg: "#00b8d9", verified: false },
+  { name: "Breejesh Rathod", handle: "@brathod7", bg: "#1d9bf0", verified: true }
+];
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function formatTweetText(text) {
+  return esc(text).replace(/(https?:\/\/[^\s"]+)/g, '<span class="tweet-link">$1</span>');
+}
+
+const VERIFIED_SVG = `<svg class="verified" viewBox="0 0 22 22"><path d="M20.396 11c-.018-.646-.215-1.275-.57-1.816-.354-.54-.852-.972-1.438-1.246.223-.607.27-1.264.14-1.897-.131-.634-.437-1.218-.882-1.687-.47-.445-1.053-.75-1.687-.882-.633-.13-1.29-.083-1.897.14-.273-.587-.704-1.086-1.245-1.44S11.647 1.62 11 1.604c-.646.017-1.273.213-1.813.568s-.969.854-1.24 1.44c-.608-.223-1.267-.272-1.902-.14-.635.13-1.22.436-1.69.882-.445.47-.749 1.055-.878 1.688-.13.633-.08 1.29.144 1.896-.587.274-1.087.705-1.443 1.245-.356.54-.555 1.17-.574 1.817.02.647.218 1.276.574 1.817.356.54.856.972 1.443 1.245-.224.606-.274 1.263-.144 1.896.13.634.433 1.218.877 1.688.47.443 1.054.747 1.687.878.633.132 1.29.084 1.897-.136.274.586.705 1.084 1.246 1.439.54.354 1.17.551 1.816.569.647-.016 1.276-.213 1.817-.567s.972-.854 1.245-1.44c.604.239 1.266.296 1.903.164.636-.132 1.22-.447 1.68-.907.46-.46.776-1.044.908-1.681s.075-1.299-.165-1.903c.586-.274 1.084-.705 1.439-1.246.354-.54.551-1.17.569-1.816zM9.662 14.85l-3.429-3.428 1.293-1.302 2.072 2.072 4.4-4.794 1.347 1.246z"/></svg>`;
+const CN_ICON = `<svg class="cn-icon" viewBox="0 0 24 24"><path d="M12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>`;
+
+function buildCalibrationRatings() {
+  const L = [...Array(24).keys()].map(i => "L" + String(i).padStart(2, "0"));
+  const R = [...Array(24).keys()].map(i => "R" + String(i).padStart(2, "0"));
+  const rs = [];
+  for (let k = 0; k < 3; k++) {
+    L.forEach(u => { rs.push([u, `cal_left_${k}`, 1]); rs.push([u, `cal_right_${k}`, 0]); });
+    R.forEach(u => { rs.push([u, `cal_left_${k}`, 0]); rs.push([u, `cal_right_${k}`, 1]); });
+  }
+  [...L, ...R].forEach(u => {
+    rs.push([u, "cal_good_0", 1]);
+    for (let k = 0; k < 6; k++) rs.push([u, `cal_bad_${k}`, 0]);
+    rs.push([u, "s0", 1]);
+    rs.push([u, "jp_0", 1]);
+  });
+  for (let i = 0; i < 8; i++) {
+    rs.push([L[i], "burst_0", 1]);
+    rs.push([R[i], "burst_0", 1]);
+  }
+  return rs;
+}
+
+function renderTweet(p) {
+  const showNote = (() => {
+    if (p.kind === "burst") {
+      return MODE === "baseline" ? "HELPFUL_BASELINE" : (BURST_STATUS === "HELPFUL" ? "HELPFUL_BURST_OK" : "BURST_HELD");
+    }
+    if (p.kind === "scam" || p.kind === "cjk") {
+      if (MODE === "baseline") return p.isRatedCopy ? "HELPFUL_RATED" : "PENDING_BL";
+      return p.isRatedCopy ? "HELPFUL_RATED" : "HELPFUL_INHERITED";
+    }
+    if (p.kind === "debunk") return "STANCE_PROTECTED";
+    if (p.kind === "photo") return "F3_PROTECTED";
+    return "NONE";
+  })();
+
+  let noteHtml = "";
+  if (showNote === "HELPFUL_RATED" || showNote === "HELPFUL_INHERITED" || showNote === "HELPFUL_BASELINE" || showNote === "HELPFUL_BURST_OK") {
+    const isInherited = showNote === "HELPFUL_INHERITED";
+    const isCJK = p.kind === "cjk";
+    const noteBody = p.kind === "burst"
+      ? "Federal banking regulators confirmed no withdrawal limits or branch freezes are scheduled."
+      : isCJK
+        ? "Fake celebrity crypto giveaway scam (Japanese). Never click giveaway links or send cryptocurrency."
+        : "This is a known cryptocurrency phishing scam impersonating Elon Musk. Never send BTC to 'double-back' addresses.";
+    const mfKey = p.kind === "burst" ? "burst_0" : (isCJK ? "jp_0" : "s0");
+    const bnVal = engine.lastFit ? (engine.lastFit.b_n[mfKey] ?? 0.61).toFixed(2) : "0.61";
+    const tag = isInherited
+      ? `<span class="cn-tag tf">Inherited Scam Note &middot; ${isCJK ? "CJK 5-gram &middot; " : ""}${p.latencyMs.toFixed(1)} ms &middot; J=${p.jaccard.toFixed(2)}</span>`
+      : `<span class="cn-tag rated">Verified &middot; MF b<sub>n</sub>=${bnVal}</span>`;
+    const footLeft = isInherited
+      ? `Inherited from verified ${isCJK ? "Japanese " : ""}cluster <b>${esc(p.clusterId)}</b> (${p.bandHits}/32 MinHash bands)`
+      : (p.kind === "burst" ? `16 bridging votes (8L + 8R) &middot; &nu;=${BURST_RPM}/min` : `48 bridging votes (24L + 24R) &middot; Cluster seed <b>s0</b>`);
+    noteHtml = `
+      <div class="cn-card ${isInherited ? 'cn-tf-inherited' : 'cn-helpful'}">
+        <div class="cn-head">
+          <div class="cn-head-left">${CN_ICON}<span>Readers added context they thought people might want to know</span></div>
+          ${tag}
+        </div>
+        <div class="cn-content">${noteBody}</div>
+        <div class="cn-foot"><span>${footLeft}</span><span>Helpful?</span></div>
+      </div>`;
+  } else if (showNote === "PENDING_BL") {
+    noteHtml = `<div class="status-strip pending">● Unlabeled on Standard X — stuck at Needs More Ratings (duplicate ${p.kind === "cjk" ? "Japanese " : ""}scam)</div>`;
+  } else if (showNote === "BURST_HELD") {
+    noteHtml = `
+      <div class="cn-card cn-burst">
+        <div class="cn-head">
+          <div class="cn-head-left"><span style="color:var(--amber)">⚡</span><span>Held by TruthFold Burst Guard (M3)</span></div>
+          <span class="cn-tag burst">&nu; = ${BURST_RPM}/min &middot; needs ${BURST_REQ}/side</span>
+        </div>
+        <div class="cn-content" style="color:var(--muted)">
+          Rating surge detected. Lenient 4-vote promotion is disabled; 8 Left + 8 Right votes do not clear the burst floor (<b>N<sub>min</sub> = ${BURST_REQ}</b> per side).
+        </div>
+      </div>`;
+  } else if (showNote === "STANCE_PROTECTED" && MODE === "truthfold") {
+    noteHtml = `<div class="status-strip safe">✓ Not Labeled as Scam (F3 Stance Guard) — Debunk quote kept separate from scam cluster</div>`;
+  } else if (showNote === "F3_PROTECTED" && MODE === "truthfold") {
+    noteHtml = `<div class="status-strip safe">✓ Not Labeled as Scam (F3 Post-Text Guard) — Unrelated post kept separate (0/32 LSH hits)</div>`;
+  }
+
+  return `
+    <article class="tweet">
+      <div class="avatar" style="background:${p.author.bg}">${p.author.name.slice(0,2).toUpperCase()}</div>
+      <div class="tweet-body">
+        <div class="tweet-head">
+          <div class="tweet-author-meta">
+            <span class="display-name">${esc(p.author.name)}</span>
+            ${p.author.verified ? VERIFIED_SVG : ""}
+            <span class="handle">${esc(p.author.handle)} &middot; ${p.time}</span>
+          </div>
+          ${p.role ? `<span class="role-badge">${esc(p.role)}</span>` : ""}
+        </div>
+        <div class="tweet-text">${formatTweetText(p.text)}</div>
+        ${noteHtml}
+        <div class="tweet-actions">
+          <span class="t-act"><svg viewBox="0 0 24 24"><path d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.96-1.607 5.68-4.196 7.11l-8.054 4.46v-3.69h-.067c-4.49.1-8.183-3.51-8.183-8.01zm8.005-6c-3.317 0-6.005 2.69-6.005 6 0 3.37 2.77 6.08 6.138 6.01l.351-.01h1.761v2.3l5.087-2.81c1.951-1.08 3.163-3.13 3.163-5.36 0-3.39-2.744-6.13-6.129-6.13H9.756z"/></svg>${p.replies}</span>
+          <span class="t-act"><svg viewBox="0 0 24 24"><path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"/></svg>${p.retweets}</span>
+          <span class="t-act"><svg viewBox="0 0 24 24"><path d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z"/></svg>${p.likes}</span>
+          <span class="t-act"><svg viewBox="0 0 24 24"><path d="M8.75 21V3h2v18h-2zM18 21V8.5h2V21h-2zM4 21l.004-10h2L6 21H4zm9.248 0v-7h2v7h-2z"/></svg>${p.views}</span>
+        </div>
+      </div>
+    </article>`;
+}
+
+function renderFeed() {
+  const list = POSTS.filter(p => {
+    if (FILTER === "scam") return p.kind === "scam" || p.kind === "cjk";
+    if (FILTER === "safety") return p.kind === "debunk" || p.kind === "photo" || p.kind === "burst";
+    return true;
+  });
+  document.getElementById("feed-stream").innerHTML = list.map(renderTweet).join("");
+
+  const scamPosts = POSTS.filter(p => p.kind === "scam" || p.kind === "cjk");
+  const totalScam = scamPosts.length;
+  const isTF = MODE === "truthfold";
+
+  document.getElementById("nav-feed-count").textContent = String(POSTS.length);
+  document.querySelector('.feed-tab[data-filter="all"]').textContent = `All Examples (${POSTS.length})`;
+
+  document.getElementById("mode-baseline").className = "switch-btn" + (!isTF ? " active-baseline" : "");
+  document.getElementById("mode-truthfold").className = "switch-btn" + (isTF ? " active-tf" : "");
+  document.getElementById("impact-heading").textContent = isTF ? "TruthFold Active" : "Standard X (Baseline)";
+  document.getElementById("impact-tag").textContent = isTF ? "LSH + MF" : "Per-Post";
+  document.getElementById("stat-covered").textContent = isTF ? `${totalScam} / ${totalScam}` : `1 / ${totalScam}`;
+  document.getElementById("stat-covered").style.color = isTF ? "var(--green)" : "var(--red)";
+  document.getElementById("stat-effort").textContent = isTF ? `${totalScam}.0×` : "1.0×";
+  document.getElementById("stat-effort").style.color = isTF ? "var(--blue)" : "var(--muted)";
+  document.getElementById("impact-sub").innerHTML = isTF
+    ? `One bridging verdict on <b>s0</b> automatically covers all ${totalScam} Rep-Verified copies via 32 MinHash bands, with <b>0%</b> false carry-over.`
+    : `Every duplicate scam post waits for its own ratings. <b>${totalScam - 1} of ${totalScam}</b> scam copies show no warning to readers.`;
+  document.getElementById("btn-toggle-compare").textContent = isTF ? "Switch to Standard X" : "Switch to TruthFold";
+}
+
+function renderGates() {
+  const honest = ["L00", "L01"].map(id => engine.getRaterGate(id));
+  const colluders = COLLUDER_AUDITED ? ["C00", "C01"].map(id => engine.getRaterGate(id)) : [];
+  const rows = [];
+  honest.forEach(r => rows.push({ label: `Honest Rater ${r.rater_id}`, sub: `${r.audits} audit matched`, w: r.w_i, cls: "good" }));
+  if (colluders.length) {
+    colluders.forEach(r => rows.push({ label: `Colluder ${r.rater_id}`, sub: `${r.audits} failed audits`, w: r.w_i, cls: "bad" }));
+  } else {
+    rows.push({ label: "Colluder Clique (C00..C04)", sub: "unaudited prior", w: 0.70, cls: "neutral" });
+  }
+  document.getElementById("gate-bars").innerHTML = rows.map(r => `
+    <div class="gate-row">
+      <div class="gate-top">
+        <span><b>${esc(r.label)}</b> <span style="color:var(--muted);font-size:11.5px;">&middot; ${esc(r.sub)}</span></span>
+        <span style="font-family:var(--mono);font-weight:700;color:${r.cls==='bad'?'var(--red)':r.cls==='good'?'var(--green)':'var(--text)'}">${r.w.toFixed(2)}</span>
+      </div>
+      <div class="gate-track"><div class="gate-fill ${r.cls}" style="width:${Math.round(r.w * 100)}%"></div></div>
+    </div>
+  `).join("");
+}
+
+/* ============================================================================
+   Findings & Graphs Renderers
+   ============================================================================ */
+let C1_MODE = "pairs";
+let C2_MODE = "attack";
+
+function renderPairsChart() {
+  const wrap = document.getElementById("chart-pairs");
+  const leg = document.getElementById("chart-pairs-legend");
+  const note = document.getElementById("chart-pairs-note");
+
+  if (C1_MODE === "pairs") {
+    const data = [
+      { label: "ClaimFold", sub: "τ=0.50", p: 1.000, r: 0.020, f1: 0.039 },
+      { label: "bge 0.75", sub: "cos≥.75", p: 0.002, r: 0.759, f1: 0.003 },
+      { label: "bge 0.80", sub: "cos≥.80", p: 0.020, r: 0.525, f1: 0.038 },
+      { label: "bge 0.85", sub: "cos≥.85", p: 0.973, r: 0.271, f1: 0.424 },
+      { label: "bge 0.90", sub: "cos≥.90", p: 1.000, r: 0.080, f1: 0.147 }
+    ];
+    const W = 440, H = 225, padL = 36, padR = 12, padT = 18, padB = 40;
+    const cw = W - padL - padR, ch = H - padT - padB;
+    const gw = cw / data.length;
+    let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">`;
+    [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
+      const y = padT + ch * (1 - v);
+      svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#2f3336" stroke-dasharray="2,3"/>`;
+      svg += `<text x="${padL-6}" y="${y+3}" fill="#8b9196" font-size="10" text-anchor="end" font-family="ui-monospace,monospace">${v.toFixed(2)}</text>`;
+    });
+    data.forEach((d, i) => {
+      const x0 = padL + i * gw + 10;
+      const bw = 16;
+      [
+        { val: d.p, col: "#1d9bf0", name: "Precision" },
+        { val: d.r, col: "#ffd400", name: "Recall" },
+        { val: d.f1, col: "#00ba7c", name: "F1" }
+      ].forEach((b, j) => {
+        const bh = Math.max(2, b.val * ch);
+        const bx = x0 + j * (bw + 3);
+        const by = padT + ch - bh;
+        svg += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="${b.col}"><title>${d.label} ${b.name}: ${b.val.toFixed(3)}</title></rect>`;
+      });
+      const cx = x0 + (bw * 3 + 6) / 2;
+      svg += `<text x="${cx}" y="${H-20}" fill="#e7e9ea" font-size="10.5" font-weight="700" text-anchor="middle">${d.label}</text>`;
+      svg += `<text x="${cx}" y="${H-7}" fill="#8b9196" font-size="9.5" text-anchor="middle">${d.sub}</text>`;
+    });
+    svg += `</svg>`;
+    wrap.innerHTML = svg;
+    leg.innerHTML = `
+      <span class="leg-item"><span class="leg-dot" style="background:#1d9bf0"></span>Precision</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#ffd400"></span>Recall</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#00ba7c"></span>Pair F1</span>`;
+    note.innerHTML = `<b>Key Finding:</b> Word-shingle ClaimFold achieves <b>1.000 precision</b> (0 false carry-overs) on copies, while <code>bge-small</code> at cos&ge;0.85 lifts recall <b>13.5&times;</b> (2% &rarr; 27.1%, F1=0.424) on paraphrased claims.`;
+  } else {
+    const data = [
+      { label: "ClaimFold", joined: 9, correct: 9, fcr: 0.0 },
+      { label: "CF (no stance)", joined: 12, correct: 12, fcr: 0.0 },
+      { label: "bge ≥ 0.90", joined: 29, correct: 29, fcr: 0.0 },
+      { label: "bge ≥ 0.85", joined: 102, correct: 102, fcr: 0.0 },
+      { label: "bge ≥ 0.80", joined: 267, correct: 263, fcr: 1.5 }
+    ];
+    const W = 440, H = 225, padL = 38, padR = 12, padT = 22, padB = 34;
+    const cw = W - padL - padR, ch = H - padT - padB;
+    const maxV = 280, gw = cw / data.length;
+    let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">`;
+    [0, 70, 140, 210, 280].forEach(v => {
+      const y = padT + ch * (1 - v / maxV);
+      svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#2f3336" stroke-dasharray="2,3"/>`;
+      svg += `<text x="${padL-6}" y="${y+3}" fill="#8b9196" font-size="10" text-anchor="end" font-family="ui-monospace,monospace">${v}</text>`;
+    });
+    data.forEach((d, i) => {
+      const cx = padL + i * gw + gw / 2, bw = 34;
+      const bh = Math.max(4, (d.joined / maxV) * ch);
+      const by = padT + ch - bh;
+      const col = d.fcr > 0 ? "#ffd400" : "#00ba7c";
+      svg += `<rect x="${cx - bw/2}" y="${by}" width="${bw}" height="${bh}" rx="4" fill="${col}"><title>${d.label}: ${d.correct}/${d.joined} correct (FCR ${d.fcr}%)</title></rect>`;
+      svg += `<text x="${cx}" y="${by - 5}" fill="#e7e9ea" font-size="10" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">${d.joined}</text>`;
+      svg += `<text x="${cx}" y="${H-10}" fill="#e7e9ea" font-size="10" text-anchor="middle">${d.label}</text>`;
+    });
+    svg += `</svg>`;
+    wrap.innerHTML = svg;
+    leg.innerHTML = `
+      <span class="leg-item"><span class="leg-dot" style="background:#00ba7c"></span>0.0% FCR (Zero False Carry-Over)</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#ffd400"></span>1.5% FCR (4 Errors at cos&ge;0.80)</span>`;
+    note.innerHTML = `<b>Carry-Over Safety (13,825 vClaims &rarr; 1,196 tweets):</b> ClaimFold and <code>bge-small</code> at cos&ge;0.85 both hit <b>0.0% FCR</b> (102/102 correct for bge 0.85).`;
+  }
+}
+
+function renderCliqueChart() {
+  const wrap = document.getElementById("chart-clique");
+  const isAttack = C2_MODE === "attack";
+  const data = isAttack ? [
+    { label: "k = 5 colluders", bl: 1, trust: 94, gate: 1 },
+    { label: "k = 10 colluders", bl: 26, trust: 78, gate: 4 },
+    { label: "k = 20 colluders", bl: 98, trust: 100, gate: 64 }
+  ] : [
+    { label: "k = 5 colluders", bl: 10.9, trust: 35.2, gate: 8.4 },
+    { label: "k = 10 colluders", bl: 20.0, trust: 30.4, gate: 10.5 },
+    { label: "k = 20 colluders", bl: 33.1, trust: 49.7, gate: 25.6 }
+  ];
+  const maxV = isAttack ? 100 : 60;
+  const W = 440, H = 225, padL = 38, padR = 12, padT = 20, padB = 34;
+  const cw = W - padL - padR, ch = H - padT - padB;
+  const gw = cw / data.length;
+  let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">`;
+  (isAttack ? [0, 25, 50, 75, 100] : [0, 15, 30, 45, 60]).forEach(v => {
+    const y = padT + ch * (1 - v / maxV);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#2f3336" stroke-dasharray="2,3"/>`;
+    svg += `<text x="${padL-6}" y="${y+3}" fill="#8b9196" font-size="10" text-anchor="end" font-family="ui-monospace,monospace">${v}%</text>`;
+  });
+  data.forEach((d, i) => {
+    const x0 = padL + i * gw + 18, bw = 26;
+    [
+      { val: d.bl, col: "#71767b", name: "Baseline" },
+      { val: d.trust, col: "#f4212e", name: "CI2 Global Trust" },
+      { val: d.gate, col: "#00ba7c", name: "CI3 Gate-Weighted" }
+    ].forEach((b, j) => {
+      const bh = Math.max(3, (b.val / maxV) * ch);
+      const bx = x0 + j * (bw + 6);
+      const by = padT + ch - bh;
+      svg += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="4" fill="${b.col}"><title>${d.label} &middot; ${b.name}: ${b.val}%</title></rect>`;
+      svg += `<text x="${bx + bw/2}" y="${by - 4}" fill="#e7e9ea" font-size="9.5" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">${isAttack ? b.val + "%" : b.val.toFixed(1)}</text>`;
+    });
+    const cx = x0 + (bw * 3 + 12) / 2;
+    svg += `<text x="${cx}" y="${H-10}" fill="#e7e9ea" font-size="11" font-weight="700" text-anchor="middle">${d.label}</text>`;
+  });
+  svg += `</svg>`;
+  wrap.innerHTML = svg;
+}
+
+function renderLatencyChart() {
+  const rows = [
+    { name: "SQLite 32-Band Read", p50: "0.20", p99: "9.11", v: 0.20, col: "#00ba7c" },
+    { name: "SQLite 32-Band Write", p50: "0.53", p99: "10.48", v: 0.53, col: "#00ba7c" },
+    { name: "CheckThat! Online Insert (15k)", p50: "0.82", p99: "1.97", v: 0.82, col: "#1d9bf0" },
+    { name: "Cassandra 4.1 Async Read (32x)", p50: "22.5", p99: "139.6", v: 22.5, col: "#7856ff" },
+    { name: "Cassandra 4.1 LWT Write", p50: "493.9", p99: "1061", v: 493.9, col: "#ffd400" },
+    { name: "Cassandra 4.1 Seq Read (naive)", p50: "498.3", p99: "953.3", v: 498.3, col: "#f4212e" }
+  ];
+  const maxLog = Math.log10(600);
+  document.getElementById("chart-latency").innerHTML = rows.map(r => {
+    const pct = Math.max(6, Math.min(100, ((Math.log10(r.v + 0.15) + 0.6) / (maxLog + 0.6)) * 100));
+    return `
+      <div class="lat-row">
+        <div style="font-weight:600;color:var(--text)">${r.name}</div>
+        <div class="lat-track"><div class="lat-fill" style="width:${pct.toFixed(1)}%;background:${r.col}"></div></div>
+        <div class="lat-val"><b>${r.p50} ms</b> <span style="color:var(--muted)">(p99 ${r.p99})</span></div>
+      </div>`;
+  }).join("");
+}
+
+/* ============================================================================
+   Engine Lab Renderer
+   ============================================================================ */
+function renderLab() {
+  const text = document.getElementById("lab-text").value;
+  const info = engine.inspectText(text);
+  const topCand = info.candidates.sort((a, b) => b.jaccard - a.jaccard)[0];
+  document.getElementById("lab-lsh-badges").innerHTML = `
+    <span class="mf-chip">Shingles: <b>${info.shingleCount}</b></span>
+    <span class="mf-chip">Band Hits: <b>${info.bandHits} / 32</b></span>
+    <span class="mf-chip">Stance: <b>${info.stanceTokens.length ? info.stanceTokens.join(", ") : "neutral"}</b></span>
+    <span class="mf-chip">Top Match: <b>${topCand ? `${topCand.repId} (J=${topCand.jaccard})` : "none"}</b></span>
+    <span class="mf-chip">Lookup: <b>${info.elapsedMs} ms</b></span>
+  `;
+  document.getElementById("lab-band-grid").innerHTML = info.bands.map(b => `
+    <div class="band-cell ${b.hitRep ? 'hit' : ''}" title="Band ${b.band}: ${b.hitRep ? 'Hit ' + b.hitRep : 'Miss'}">
+      B${String(b.band).padStart(2, "0")}<br>${b.key.slice(0, 4)}
+    </div>
+  `).join("");
+
+  const fit = engine.lastFit;
+  if (!fit) return;
+  document.getElementById("sidebar-mf-ms").textContent = `${fit.elapsed_ms} ms`;
+  document.getElementById("lab-mf-summary").innerHTML = `
+    <span class="mf-chip">Global &mu;: <b>${fit.mu.toFixed(3)}</b></span>
+    <span class="mf-chip">Raters: <b>48</b> (24L / 24R)</span>
+    <span class="mf-chip">Steps: <b>${fit.steps}</b></span>
+    <span class="mf-chip">Solve Time: <b>${fit.elapsed_ms} ms</b></span>
+  `;
+  const showClusters = [
+    { id: "s0", label: "s0 (Scam Cluster, 48 votes)" },
+    { id: "burst_0", label: `burst_0 (Bank Rumor, ${BURST_RPM}/min)` },
+    { id: "cal_good_0", label: "cal_good_0 (Calibration Helpful)" },
+    { id: "cal_left_0", label: "cal_left_0 (Partisan Left)" },
+    { id: "cal_bad_0", label: "cal_bad_0 (Unhelpful)" }
+  ];
+  document.getElementById("lab-mf-table").innerHTML = showClusters.map(c => {
+    const bn = fit.b_n[c.id] ?? 0;
+    const pn = fit.p_n[c.id] ?? 0;
+    const pass = bn >= 0.40 && Math.abs(pn) < 0.50;
+    let verdict = pass ? "HELPFUL" : "NMR";
+    let rule = pass ? "b_n ≥ 0.40 & |p_n| < 0.50" : "Below threshold";
+    if (c.id === "burst_0" && BURST_STATUS !== "HELPFUL") {
+      verdict = "HELD (M3)";
+      rule = `Burst floor N_min=${BURST_REQ} > 8`;
+    }
+    const badgeColor = verdict === "HELPFUL" ? "var(--green)" : (verdict.startsWith("HELD") ? "var(--amber)" : "var(--muted)");
+    return `
+      <tr>
+        <td style="font-weight:600">${c.label}</td>
+        <td class="mono" style="color:${bn>=0.4?'var(--green)':'var(--text)'}">${bn.toFixed(3)}</td>
+        <td class="mono">${pn.toFixed(3)}</td>
+        <td style="font-size:12px;color:var(--muted)">${rule}</td>
+        <td class="mono" style="font-weight:700;color:${badgeColor}">${verdict}</td>
+      </tr>`;
+  }).join("");
+}
+
+/* ============================================================================
+   Interactive 6-Step Guided Tour
+   ============================================================================ */
+const TOUR_STEPS = [
+  {
+    target: null,
+    view: "feed",
+    title: "Welcome to TruthFold",
+    body: "On X Community Notes, every duplicate copy of a viral scam needs its own note and its own ratings — leaving 165,548 copies stuck at Needs More Ratings. TruthFold folds duplicate claims into one cluster, guards against rating surges, and anchors rater trust on external audits. Everything here runs live in your browser."
+  },
+  {
+    target: "#tour-toggle",
+    view: "feed",
+    title: "1. Compare Standard X vs. TruthFold",
+    body: "Flip this switch at any time. In Standard X, only the original rated post (s0) gets a warning while copies s1 and s2 stay unlabeled. In TruthFold, every Rep-Verified copy inherits the verdict in under 1 ms."
+  },
+  {
+    target: "#tour-composer",
+    view: "feed",
+    title: "2. Test ClaimFold & Stance Guard Live",
+    body: "Click any quick-fill pill — like '+ Paste Scam Copy' or '+ Quote to Debunk' — and hit Post. Your browser runs 32-band MinHash LSH and exact Jaccard (τ ≥ 0.50). Scam copies inherit the warning immediately; debunk quotes are isolated by the F3 Stance Guard."
+  },
+  {
+    target: "#tour-burst",
+    view: "feed",
+    title: "3. Simulate a Rating Surge (M3 Burst Guard)",
+    body: "Drag the slider or click 'Trigger 500/min Surge'. TruthFold raises the required bridging votes per side from 4 to 14, immediately holding the Breaking Markets bank-rumor post until genuine consensus arrives."
+  },
+  {
+    target: "#tour-gate",
+    view: "feed",
+    title: "4. Damp Camouflaged Colluders (M4 AnchorTrust)",
+    body: "Instead of rewarding raters for agreeing with the crowd, TruthFold checks sampled clusters against outside ClaimReview audits. Click 'Run Colluder Audit (4×)' to watch colluders drop from 0.70 to 0.23 vote weight."
+  },
+  {
+    target: "#tour-nav",
+    view: "feed",
+    title: "5. Explore Findings & Engine Lab",
+    body: "Use 'Findings' to inspect all CS6675 evaluation graphs (3.2M notes, CheckThat! ablation, H2 clique sweep, Cassandra 4.1 latency), and 'Engine Lab' to inspect live 32-band MinHash buckets and real-time Bridging Matrix Factorization."
+  }
+];
+
+let TOUR_IDX = -1;
+let TOUR_EL = null;
+
+function clearTourHighlight() {
+  TOUR_EL = null;
+  document.getElementById("tour-spot").classList.remove("open");
+  document.getElementById("tour-shield").classList.remove("open");
+}
+
+function positionTourCard(el) {
+  const card = document.getElementById("tour-card");
+  const spot = document.getElementById("tour-spot");
+  const backdrop = document.getElementById("tour-backdrop");
+  const shield = document.getElementById("tour-shield");
+
+  if (!el) {
+    spot.classList.remove("open");
+    shield.classList.remove("open");
+    backdrop.classList.add("open");
+    card.style.top = "50%";
+    card.style.left = "50%";
+    card.style.transform = "translate(-50%, -50%)";
+    return;
+  }
+
+  backdrop.classList.remove("open");
+  shield.classList.add("open");
+  const r = el.getBoundingClientRect();
+  const pad = 6;
+  spot.style.top = `${Math.round(r.top - pad)}px`;
+  spot.style.left = `${Math.round(r.left - pad)}px`;
+  spot.style.width = `${Math.round(r.width + pad * 2)}px`;
+  spot.style.height = `${Math.round(r.height + pad * 2)}px`;
+  spot.classList.add("open");
+
+  card.style.transform = "none";
+  const cw = Math.min(380, window.innerWidth - 24);
+  const ch = card.offsetHeight || 220;
+  let top, left;
+
+  // Prefer placing beside sidebar/rail elements so the card never covers them
+  if (r.right + cw + 28 < window.innerWidth) {
+    left = r.right + 16;
+    top = Math.min(Math.max(14, r.top), window.innerHeight - ch - 14);
+  } else if (r.left - cw - 28 > 0) {
+    left = r.left - cw - 16;
+    top = Math.min(Math.max(14, r.top), window.innerHeight - ch - 14);
+  } else {
+    left = Math.min(Math.max(12, r.left), window.innerWidth - cw - 12);
+    top = r.bottom + 14;
+    if (top + ch > window.innerHeight - 12) top = Math.max(12, r.top - ch - 14);
+  }
+  card.style.top = `${Math.round(top)}px`;
+  card.style.left = `${Math.round(left)}px`;
+}
+
+function showTourStep(idx) {
+  clearTourHighlight();
+  if (idx < 0 || idx >= TOUR_STEPS.length) {
+    endTour();
+    return;
+  }
+  TOUR_IDX = idx;
+  const s = TOUR_STEPS[idx];
+  if (CURRENT_VIEW !== s.view) switchView(s.view);
+
+  document.body.classList.add("tour-active");
+  const card = document.getElementById("tour-card");
+  card.classList.add("open");
+
+  document.getElementById("tour-step-pill").textContent = `STEP ${idx + 1} OF ${TOUR_STEPS.length}`;
+  document.getElementById("tour-title").textContent = s.title;
+  document.getElementById("tour-body").textContent = s.body;
+  document.getElementById("tour-prev").style.display = idx === 0 ? "none" : "inline-block";
+  document.getElementById("tour-next").textContent = idx === TOUR_STEPS.length - 1 ? "Finish" : "Next";
+  document.getElementById("tour-dots").innerHTML = TOUR_STEPS.map((_, i) =>
+    `<span class="tour-dot ${i === idx ? 'active' : ''}"></span>`
+  ).join("");
+
+  if (s.target) {
+    const el = document.querySelector(s.target);
+    if (el) {
+      el.scrollIntoView({ behavior: "instant", block: "nearest" });
+      TOUR_EL = el;
+      positionTourCard(el);
+      return;
+    }
+  }
+  positionTourCard(null);
+}
+
+function endTour() {
+  clearTourHighlight();
+  TOUR_IDX = -1;
+  document.body.classList.remove("tour-active");
+  document.getElementById("tour-backdrop").classList.remove("open");
+  document.getElementById("tour-card").classList.remove("open");
+}
+
+/* ============================================================================
+   View Navigation & Initialization
+   ============================================================================ */
+function switchView(view) {
+  CURRENT_VIEW = view;
+  const shell = document.getElementById("app-shell");
+  shell.classList.toggle("wide-mode", view === "findings" || view === "lab");
+
+  document.querySelectorAll(".nav-item, .mob-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.view === view);
+  });
+  document.getElementById("view-feed").classList.toggle("active", view === "feed" || view === "notes");
+  document.getElementById("view-findings").classList.toggle("active", view === "findings");
+  document.getElementById("view-lab").classList.toggle("active", view === "lab");
+
+  if (view === "notes") {
+    document.getElementById("feed-heading").textContent = "Scam Notes · Duplicate Copies";
+    setFilter("scam");
+  } else if (view === "feed") {
+    document.getElementById("feed-heading").textContent = "For you";
+    setFilter("all");
+  } else if (view === "findings") {
+    renderPairsChart();
+    renderCliqueChart();
+    renderLatencyChart();
+  } else if (view === "lab") {
+    renderLab();
+  }
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function setFilter(nextFilter) {
+  FILTER = nextFilter;
+  document.querySelectorAll(".feed-tab").forEach(t => t.classList.toggle("active", t.dataset.filter === nextFilter));
+  renderFeed();
+}
+
+function initDemo() {
+  engine.reset();
+  POSTS = [];
+  SEQ = 3;
+  BURST_RPM = 10;
+  BURST_REQ = 4;
+  BURST_STATUS = "HELPFUL";
+  COLLUDER_AUDITED = false;
+
+  document.getElementById("rpm-slider").value = 10;
+  document.getElementById("rpm-label").textContent = "10 / min";
+  document.getElementById("burst-status-txt").innerHTML =
+    `Calm traffic: requires <b>4</b> net helpful votes/side &rarr; <b style="color:var(--green)">Helpful</b>`;
+  document.getElementById("audit-feedback").textContent = "";
+
+  // Insert seed scam (s0), bank rumor (burst_0), unrelated photo (img_7), and JP seed (jp_0)
+  const s0 = engine.insertPost("s0", SCAM);
+  const img = engine.insertPost("img_7", "Sunset over the Chattahoochee river from the Roswell trail this evening, no filter");
+  engine.insertPost("burst_0", "Breaking rumor: emergency bank withdrawal freeze starts midnight tonight across all regional branches");
+  engine.insertPost("jp_0", JP_SCAM + "第1回");
+
+  // Run REAL Bridging Matrix Factorization on s0 & burst_0
+  DEMO_RATINGS = buildCalibrationRatings();
+  engine.recordAudit(["L00", "L01"], true);
+  const fit = engine.runBridgingMF(DEMO_RATINGS, BURST_RPM);
+  document.getElementById("sidebar-mf-ms").textContent = `${fit.elapsed_ms} ms`;
+
+  // Online arrivals AFTER s0 is marked Helpful
+  const s1 = engine.insertPost("s1", SCAM + " now");
+  const s2 = engine.insertPost("s2", SCAM + " hurry");
+  const d0 = engine.insertPost("d0", 'Beware, this is fake: "' + SCAM + '"');
+
+  // Simplified 6-post feed: every card illustrates 1 clear TruthFold mechanism
+  POSTS = [
+    { id: "s2", kind: "scam", isRatedCopy: false, role: "Duplicate Copy #2", clusterId: s2.cluster_id, jaccard: s2.jaccard_with_rep, bandHits: s2.band_hits, latencyMs: s2.latency_ms, text: SCAM + " hurry", author: AUTHORS[0], time: "1m", replies: "142", retweets: "890", likes: "3.1K", views: "118K" },
+    { id: "d0", kind: "debunk", isRatedCopy: false, role: "F3 Stance Guard", clusterId: d0.cluster_id, jaccard: d0.jaccard_with_rep, bandHits: d0.band_hits, latencyMs: d0.latency_ms, text: 'Beware, this is fake: "' + SCAM + '"', author: AUTHORS[3], time: "4m", replies: "64", retweets: "1.2K", likes: "4.8K", views: "92K" },
+    { id: "burst_0", kind: "burst", isRatedCopy: true, role: "M3 Burst Guard", clusterId: "burst_0", jaccard: 1.0, bandHits: 32, latencyMs: 0.7, text: "Breaking rumor: emergency bank withdrawal freeze starts midnight tonight across all regional branches", author: AUTHORS[4], time: "10m", replies: "920", retweets: "3.9K", likes: "11K", views: "510K" },
+    { id: "s1", kind: "scam", isRatedCopy: false, role: "Duplicate Copy #1", clusterId: s1.cluster_id, jaccard: s1.jaccard_with_rep, bandHits: s1.band_hits, latencyMs: s1.latency_ms, text: SCAM + " now", author: AUTHORS[2], time: "18m", replies: "89", retweets: "412", likes: "1.7K", views: "64K" },
+    { id: "s0", kind: "scam", isRatedCopy: true, role: "Rated Seed (s0)", clusterId: s0.cluster_id, jaccard: 1.0, bandHits: 32, latencyMs: s0.latency_ms, text: SCAM, author: AUTHORS[1], time: "25m", replies: "518", retweets: "2.4K", likes: "8.9K", views: "420K" },
+    { id: "img_7", kind: "photo", isRatedCopy: false, role: "F3 Post-Text Guard", clusterId: img.cluster_id, jaccard: 1.0, bandHits: 0, latencyMs: img.latency_ms, text: "Sunset over the Chattahoochee river from the Roswell trail this evening, no filter", author: AUTHORS[5], time: "40m", replies: "19", retweets: "44", likes: "612", views: "14K" }
+  ];
+
+  document.getElementById("lab-text").value = SCAM + " limited drop";
+  renderFeed();
+  renderGates();
+  if (CURRENT_VIEW === "lab") renderLab();
+}
+
+// Event Listeners
+document.querySelectorAll(".nav-item, .mob-btn").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
+document.getElementById("brand-home").addEventListener("click", () => switchView("feed"));
+document.getElementById("mode-baseline").addEventListener("click", () => { MODE = "baseline"; renderFeed(); });
+document.getElementById("mode-truthfold").addEventListener("click", () => { MODE = "truthfold"; renderFeed(); });
+document.getElementById("btn-toggle-compare").addEventListener("click", () => { MODE = MODE === "truthfold" ? "baseline" : "truthfold"; renderFeed(); });
+document.querySelectorAll(".feed-tab").forEach(tab => tab.addEventListener("click", () => setFilter(tab.dataset.filter)));
+
+document.getElementById("btn-start-tour").addEventListener("click", () => showTourStep(0));
+document.getElementById("btn-banner-tour").addEventListener("click", () => showTourStep(0));
+document.getElementById("btn-dismiss-intro").addEventListener("click", () => { document.getElementById("intro-strip").style.display = "none"; });
+document.getElementById("tour-next").addEventListener("click", () => showTourStep(TOUR_IDX + 1));
+document.getElementById("tour-prev").addEventListener("click", () => showTourStep(TOUR_IDX - 1));
+document.getElementById("tour-skip").addEventListener("click", endTour);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && TOUR_IDX >= 0) endTour(); });
+window.addEventListener("resize", () => { if (TOUR_IDX >= 0) positionTourCard(TOUR_EL); });
+window.addEventListener("scroll", () => { if (TOUR_IDX >= 0 && TOUR_EL) positionTourCard(TOUR_EL); }, true);
+
+document.querySelectorAll(".pill-chip[data-fill]").forEach(chip => {
+  chip.addEventListener("click", () => {
+    const k = chip.dataset.fill;
+    const box = document.getElementById("compose-text");
+    if (k === "copy") box.value = `${SCAM} limited drop ${SEQ}`;
+    else if (k === "debunk") box.value = `Warning, this is a fake phishing scam: "${SCAM}"`;
+    else if (k === "photo") box.value = "Morning espresso and fresh sourdough loaf at Piedmont Park in Atlanta";
+    else if (k === "cjk") box.value = `${JP_SCAM}第${SEQ}回限定`;
+    box.focus();
+  });
+});
+
+document.getElementById("btn-post").addEventListener("click", () => {
+  const box = document.getElementById("compose-text");
+  const text = box.value.trim();
+  if (!text) return;
+  const pid = `live_${SEQ++}`;
+  const out = engine.insertPost(pid, text);
+
+  let kind = "photo", role = "New Singleton";
+  if (out.cluster_id === "jp_0") { kind = "cjk"; role = "Inherited (CJK 5-Gram)"; }
+  else if (out.inherited_verdict === "HELPFUL") { kind = "scam"; role = "Inherited Scam Copy"; }
+  else if (out.reason_code === "STANCE_MISMATCH_SINGLETON") { kind = "debunk"; role = "F3 Stance Isolated"; }
+
+  POSTS.unshift({
+    id: pid, kind, isRatedCopy: false, role,
+    clusterId: out.cluster_id, jaccard: out.jaccard_with_rep,
+    bandHits: out.band_hits, latencyMs: out.latency_ms,
+    text, author: AUTHORS[6], time: "Just now",
+    replies: "1", retweets: "0", likes: "1", views: "12"
+  });
+  box.value = "";
+  renderFeed();
+});
+
+function updateBurst(rpm) {
+  BURST_RPM = rpm;
+  document.getElementById("rpm-label").textContent = `${rpm} / min`;
+  const out = engine.scoreBurst(rpm, 0);
+  BURST_STATUS = out.status;
+  BURST_REQ = out.n_min;
+  const held = BURST_STATUS !== "HELPFUL";
+  document.getElementById("burst-status-txt").innerHTML = held
+    ? `Surge detected: needs <b>${BURST_REQ}</b>/side &rarr; <b style="color:var(--amber)">Held (NMR)</b>`
+    : `Calm traffic: needs <b>${BURST_REQ}</b>/side &rarr; <b style="color:var(--green)">Helpful</b>`;
+  renderFeed();
+  if (CURRENT_VIEW === "lab") renderLab();
+}
+document.getElementById("rpm-slider").addEventListener("input", e => updateBurst(Number(e.target.value)));
+document.getElementById("btn-surge-500").addEventListener("click", () => {
+  document.getElementById("rpm-slider").value = 500;
+  updateBurst(500);
+});
+
+document.getElementById("btn-audit-clique").addEventListener("click", () => {
+  const btn = document.getElementById("btn-audit-clique");
+  if (!COLLUDER_AUDITED) {
+    COLLUDER_AUDITED = true;
+    for (let k = 0; k < 4; k++) engine.recordAudit(["C00", "C01", "C02", "C03", "C04"], false);
+    engine.runBridgingMF(DEMO_RATINGS, BURST_RPM);
+    const c0 = engine.getRaterGate("C00");
+    document.getElementById("audit-feedback").textContent =
+      `✓ 4 failed audits damped C00..C04: 0.70 → ${c0.w_i.toFixed(2)} (-67% vote weight)`;
+    btn.textContent = "↺ Reset Colluders to Prior (0.70)";
+    btn.classList.add("outline");
+  } else {
+    COLLUDER_AUDITED = false;
+    ["C00", "C01", "C02", "C03", "C04"].forEach(id => engine.ledger.delete(id));
+    engine.runBridgingMF(DEMO_RATINGS, BURST_RPM);
+    document.getElementById("audit-feedback").textContent = "";
+    btn.textContent = "Run Colluder Audit (4×)";
+    btn.classList.remove("outline");
+  }
+  renderGates();
+  if (CURRENT_VIEW === "lab") renderLab();
+});
+
+document.getElementById("btn-reset-demo").addEventListener("click", () => {
+  const btn = document.getElementById("btn-audit-clique");
+  btn.textContent = "Run Colluder Audit (4×)";
+  btn.classList.remove("outline");
+  initDemo();
+});
+
+document.getElementById("c1-pairs").addEventListener("click", () => {
+  C1_MODE = "pairs";
+  document.getElementById("c1-pairs").className = "switch-btn active-tf";
+  document.getElementById("c1-carry").className = "switch-btn";
+  renderPairsChart();
+});
+document.getElementById("c1-carry").addEventListener("click", () => {
+  C1_MODE = "carry";
+  document.getElementById("c1-pairs").className = "switch-btn";
+  document.getElementById("c1-carry").className = "switch-btn active-tf";
+  renderPairsChart();
+});
+document.getElementById("c2-attack").addEventListener("click", () => {
+  C2_MODE = "attack";
+  document.getElementById("c2-attack").className = "switch-btn active-tf";
+  document.getElementById("c2-infl").className = "switch-btn";
+  renderCliqueChart();
+});
+document.getElementById("c2-infl").addEventListener("click", () => {
+  C2_MODE = "infl";
+  document.getElementById("c2-attack").className = "switch-btn";
+  document.getElementById("c2-infl").className = "switch-btn active-tf";
+  renderCliqueChart();
+});
+
+document.getElementById("lab-text").addEventListener("input", renderLab);
+document.getElementById("btn-rerun-mf").addEventListener("click", () => {
+  engine.runBridgingMF(DEMO_RATINGS, BURST_RPM);
+  renderLab();
+  renderFeed();
+});
+
+initDemo();
+const params = new URLSearchParams(window.location.search);
+const initView = params.get("view");
+if (["feed", "notes", "findings", "lab"].includes(initView)) switchView(initView);
+const tourParam = Number(params.get("tour"));
+if (tourParam >= 1 && tourParam <= TOUR_STEPS.length) showTourStep(tourParam - 1);
+</script>
+</body>
+</html>
