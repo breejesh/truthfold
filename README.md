@@ -142,61 +142,6 @@ Swagger docs are at `http://127.0.0.1:8000/docs`. The browser-only port needs no
 
 A recorded session is in [`evaluation/api_walkthrough.txt`](evaluation/api_walkthrough.txt).
 
-## 🧪 Reproduce the evaluation
-
-The datasets are public but not redistributed here. Put them under `eval-data/` and `cn-data/` (both git-ignored).
-
-- **CheckThat! 2021 Task 2A (English)** from the
-  [CLEF CheckThat! Lab](https://gitlab.com/checkthat_lab/clef2021-checkthat-lab), extracted to
-  `eval-data/checkthat2021/ext/train/` (`tweets-train-dev.tsv`, `qrels-*.tsv`, `vclaims/`).
-- **Community Notes public data** (notes, note status history, ratings) from the
-  [Community Notes download page](https://x.com/i/communitynotes/download-data).
-
-```bash
-pip install -r requirements-eval.txt
-
-# Claim matching, carry-over safety, insert latency and the planted-clique sweep (~4 min)
-python evaluation/eval_checkin3.py
-
-# Baseline fidelity and ratings-per-resolved-post replay on the Community Notes dump
-cd evaluation
-python baseline_measure.py ../cn-data/notes-00000.tsv ../cn-data/noteStatusHistory-00000.tsv "../cn-data/ratings-*.tsv"
-cd ..
-
-# SQLite vs Cassandra band index (needs a local node)
-docker run -d --name tf-cass -p 9042:9042 -e MAX_HEAP_SIZE=1G -e HEAP_NEWSIZE=200M cassandra:4.1
-python evaluation/cassandra_bench.py
-```
-
-Each script writes its JSON results and LaTeX tables next to itself in `evaluation/`. The checked-in files are the
-outputs behind the report.
-
-## 📁 Repository structure
-
-```text
-truthfold/
-├── truthfold/                  # The prototype package
-│   ├── shingle.py              # NFKC normalization, word 3-gram / CJK 5-gram shingles, exact Jaccard
-│   ├── claimfold.py            # MinHash LSH, leader-collapsed verify, union-find, PySpark batch job
-│   ├── band_index.py           # SQLite and Cassandra band indexes, consistent-hash ring partitioning
-│   ├── stance.py               # Negation and warning tokens, long-quote flag (debunk guard)
-│   ├── anchortrust.py          # VRF-style audit sampler, Horvitz-Thompson ledger, gated trust iteration
-│   ├── scorer.py               # Bridging MF, promotion rule, size-normalized burst guard
-│   ├── replay_demo.py          # Polarized rating generator used by the demo and tests
-│   ├── api.py                  # FastAPI service
-│   └── static/console.html     # Moderator console served at /ui
-├── tests/                      # pytest: unit, integration and API walkthrough
-├── evaluation/                 # Evaluation scripts and their recorded outputs
-├── web/                        # Zero-backend browser port (Firebase Hosting)
-├── docs/
-│   ├── TruthFold-Final-Report.pdf
-│   ├── figures/                # Report figures (HLD diagrams, charts, screenshots)
-│   └── images/                 # README images
-├── run_demo.py                 # One-command launcher for the API and console
-├── requirements.txt            # Core dependencies
-└── requirements-eval.txt       # Extras for the evaluation scripts
-```
-
 ## 🎓 Context
 
 Final project for **CS6675 Advanced Internet Computing Systems and Application Development** (Georgia Tech OMSCS).
